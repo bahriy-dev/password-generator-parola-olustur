@@ -282,7 +282,7 @@ const tr = {
   },
   pages: {
     home: {
-      title: 'Güçlü Şifre Oluşturucu – Ücretsiz | Parola Oluştur',
+      title: 'Şifre Oluşturucu – Güçlü ve Rastgele Şifre Oluştur | Parola Oluştur',
       description: 'Güçlü ve rastgele şifre oluşturun. Ücretsiz parola oluşturucu ile uzunluğu ve karakterleri seçin; parola ifadesi veya PIN üretin. Şifreler cihazınızda kalır.',
       appName: 'Parola oluşturucu',
       appDescription: 'Web Crypto ile tarayıcıda rastgele parola, parola ifadesi ve PIN üretimi.',
