@@ -1,5 +1,5 @@
 import { Generator } from '@/components/generator/Generator';
-import { ToolArticle } from '@/components/tools/ToolArticle';
+import { plainText,ToolArticle } from '@/components/tools/ToolArticle';
 import { PageHeader } from '@/components/ui/form';
 import { HOME_CONTENT } from '@/content/home';
 import { pageLang,type LangParams } from '@/lib/i18n/server';
@@ -16,12 +16,15 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
 export default async function Home({ params }: LangParams) {
   const lang = await pageLang(params);
   const t = UI[lang];
+  // The questions are shown on the page (ToolArticle); the same text is marked up as FAQPage for search engines.
+  const faq = HOME_CONTENT[lang].faq ?? [];
   return (
     <div className="space-y-12">
       <JsonLd
         data={[
           { '@type': 'WebSite', name: SITE_NAME, url: localeUrl('/', lang), inLanguage: lang },
           webApplicationLd({ lang, name: t.pages.home.appName, description: t.pages.home.appDescription, path: '/' }),
+          ...(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: plainText(item.a) } })) }] : []),
         ]}
       />
       <Generator heading={<PageHeader title={t.generator.title} />} />
