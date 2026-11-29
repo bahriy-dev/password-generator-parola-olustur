@@ -27,6 +27,18 @@ export async function generateStaticParams() {
   return ALL_TOOLS.map((tool) => ({ id: tool.id }));
 }
 
+/**
+ * Search-result title and description for the most searched Turkish tools. People search for "şifre" far more
+ * than "parola"; the on-page names stay as they are, only the snippet uses the searched words.
+ */
+const SEARCH_SNIPPET_TR: Record<string, { title: string; description: string }> = {
+  'password-generator': { title: 'Şifre Oluşturucu – Rastgele ve Güçlü Şifre Oluştur', description: 'Rastgele, güçlü şifre oluşturun: uzunluğu, harf, rakam ve sembolleri seçin. Ücretsiz; şifre tarayıcınızda Web Crypto ile üretilir, hiçbir yere gönderilmez.' },
+  'strong-password-generator': { title: 'Güçlü Şifre Oluşturucu – 20+ Karakter Rastgele Şifre', description: 'E-posta, banka ve ana şifreler için uzun, rastgele ve güçlü şifre oluşturun. Uzunluk ve karakter türleri ayarlanabilir; şifre cihazınızdan çıkmaz.' },
+  'passphrase-generator': { title: 'Akılda Kalıcı Şifre Oluşturucu – Kelimelerden Parola', description: 'Türkçe veya İngilizce kelimelerden akılda kalıcı ama güçlü şifre (parola ifadesi) oluşturun. Kelime sayısı ve ayraç seçilebilir; ücretsiz ve yerel.' },
+  'pin-generator': { title: 'Rastgele PIN Kodu Oluşturucu – 4 ve 6 Haneli PIN', description: 'Banka ve telefon için tahmin edilmesi zor rastgele PIN kodu oluşturun: 4, 6 veya daha fazla hane; tekrar eden ve ardışık rakamlar engellenebilir.' },
+  'strength-checker': { title: 'Şifre Güvenlik Testi – Şifrem Güçlü mü?', description: 'Şifrenizin ne kadar güçlü olduğunu test edin: yaygın örüntüler, sözlük kelimeleri ve tekrarlar zxcvbn modeliyle denetlenir. Şifre tarayıcıdan çıkmaz.' },
+};
+
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
   const lang = await pageLang(params);
   const { id } = await params;
@@ -37,8 +49,8 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   const translated = isToolTranslated(tool.id);
   return pageMetadata({
     lang,
-    title: text.name.length <= 25 ? `${text.name} – ${UI[lang].toolPage.onlineTool}` : text.name,
-    description: text.description,
+    title: (lang === 'tr' && SEARCH_SNIPPET_TR[tool.id]?.title) || (text.name.length <= 25 ? `${text.name} – ${UI[lang].toolPage.onlineTool}` : text.name),
+    description: (lang === 'tr' && SEARCH_SNIPPET_TR[tool.id]?.description) || text.description,
     path: `/araclar/${tool.id}`,
     canonical: TOOL_CANONICAL_PATHS[tool.id],
     noindex: tool.status === 'unavailable' || (lang === 'en' && !translated),
