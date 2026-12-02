@@ -11,7 +11,8 @@ export function proxy(request:NextRequest) {
     return NextResponse.redirect(`https://${host.slice(4)}${pathname}${request.nextUrl.search}`, 308);
   }
 
-  // One public URL per page: /tr/x and English pages reached through Turkish segments redirect to the canonical form.
+  // One public URL per page: /tr/x, English pages reached through Turkish segments and Turkish tool pages reached
+  // through the tool id (the old URL) redirect to the canonical form.
   if (pathname === '/tr' || pathname.startsWith('/tr/')) {
     const url = request.nextUrl.clone();
     url.pathname = pathname.slice(3) || '/';
@@ -19,7 +20,7 @@ export function proxy(request:NextRequest) {
   }
   const { lang, path } = parsePublicPath(pathname);
   const canonical = localizePath(path, lang);
-  if (lang === 'en' && canonical !== pathname) {
+  if (canonical !== pathname) {
     const url = request.nextUrl.clone();
     url.pathname = canonical;
     return NextResponse.redirect(url, 308);

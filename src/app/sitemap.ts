@@ -4,6 +4,7 @@ import { HASH_TOOL_SLUGS } from '@/lib/hash-tool-routes';
 import { localizePath } from '@/lib/i18n/routing';
 import { SITE_URL } from '@/lib/site';
 import { ALL_TOOLS,TOOL_CANONICAL_PATHS } from '@/lib/tools-registry';
+import { GUIDES } from '@/content/guides';
 import { MetadataRoute } from 'next';
 
 const url = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
@@ -24,6 +25,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/guvenlik-rehberi', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/sss', priority: 0.65, changeFrequency: 'monthly' },
     { path: '/gizlilik', priority: 0.5, changeFrequency: 'yearly' },
+    // Turkish-only articles.
+    { path: '/rehber', priority: 0.8, changeFrequency: 'weekly', english: false },
+    ...GUIDES.map((guide) => ({ path: `/rehber/${guide.slug}`, priority: 0.85, changeFrequency: 'monthly' as const, english: false })),
   ];
   // Tool routes that are their own canonical page (hash duplicates redirect to /hash/<slug>).
   for (const tool of ALL_TOOLS.filter((t) => t.status === 'available' && !TOOL_CANONICAL_PATHS[t.id] && !HASH_TOOL_SLUGS[t.id])) {

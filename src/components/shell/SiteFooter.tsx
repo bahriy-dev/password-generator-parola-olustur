@@ -20,6 +20,7 @@ export function SiteFooter() {
         </p>
         <nav aria-label={t.footer.label} className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href={href('/araclar')} className={link}>{t.nav.tools}</Link>
+          {t.nav.guides && <Link href={href('/rehber')} className={link}>{t.nav.guides}</Link>}
           <Link href={href('/gizlilik')} className={link}>{t.nav.privacy}</Link>
           {ANALYTICS_ENABLED && (
             <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))} className={`${link} cursor-pointer`}>

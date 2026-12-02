@@ -20,7 +20,9 @@ export const hashLinks = (t: UiDictionary): NavLink[] => [
   { href: '/hash-tanimlayici', label: t.nav.identifyHash },
 ];
 
+// `guides` is empty in English: the /rehber articles are Turkish only.
 export const infoLinks = (t: UiDictionary): NavLink[] => [
+  ...(t.nav.guides ? [{ href: '/rehber', label: t.nav.guides }] : []),
   { href: '/guvenlik-rehberi', label: t.nav.guide },
   { href: '/sss', label: t.nav.faq },
   { href: '/gizlilik', label: t.nav.privacy },

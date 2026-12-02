@@ -38,7 +38,7 @@ const groupTitle = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-s
 const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
 
 /** Renders `code`, **bold** and [label](/path) links (internal paths, localized); everything else stays plain text. */
-function Inline({ text, lang }: { text: string; lang: Locale }) {
+export function Inline({ text, lang }: { text: string; lang: Locale }) {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(INLINE)) {
@@ -60,7 +60,7 @@ function Inline({ text, lang }: { text: string; lang: Locale }) {
   return <>{parts}</>;
 }
 
-function BlockView({ block, lang }: { block: Block; lang: Locale }) {
+export function BlockView({ block, lang }: { block: Block; lang: Locale }) {
   if (typeof block === 'string') return <p><Inline lang={lang} text={block} /></p>;
   if ('list' in block)
     return <ul className="space-y-1.5 pl-5 marker:text-slate-400 dark:marker:text-zinc-600 list-disc">{block.list.map((item) => <li key={item} className="pl-1"><Inline lang={lang} text={item} /></li>)}</ul>;
