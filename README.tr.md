@@ -1,10 +1,10 @@
 # Parola Oluştur
 
-[English](README.md) · [Canlı uygulama](https://parolaolustur.com) · [Katkı rehberi](CONTRIBUTING.md)
+Tarayıcında parola ve parola cümlesi üret, hash değerlerini karşılaştır ve token içeriklerini incele. Araçlar Türkçe ve İngilizce kullanılabilir.
 
-MIT lisanslı, Türkçe ve İngilizce tarayıcı araçları. Bu depo bir web uygulamasıdır; yayımlanmış bir npm SDK değildir.
+[Canlı uygulama](https://parolaolustur.com) · [English](README.md) · [Çalıştırma](#çalıştırma) · [Katkı rehberi](CONTRIBUTING.md)
 
-Next.js/React ile tarayıcıda parola, hash ve kriptografi araçları.
+MIT lisanslı bu Next.js uygulamasını kendi sunucunda çalıştırabilirsin.
 
 ## Çalıştırma
 
