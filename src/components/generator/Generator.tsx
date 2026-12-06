@@ -222,7 +222,8 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
         e.altKey ||
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
         target.isContentEditable ||
-        document.querySelector('[role="dialog"]')
+        document.querySelector('[role="dialog"][aria-modal="true"]') ||
+        Boolean(target.closest('[role="dialog"]'))
       ) {
         return;
       }

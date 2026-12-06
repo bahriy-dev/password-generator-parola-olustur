@@ -112,7 +112,7 @@ export function ConsentBanner() {
       <h2 className="text-sm font-semibold text-fg">{t.consent.title}</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
         {META_PIXEL_ID ? t.consent.textWithPixel : t.consent.text}{' '}
-        <Link href={href('/gizlilik')} className="font-medium text-primary underline underline-offset-2">{t.consent.more}</Link>
+        <Link href={href('/gizlilik')} className="font-medium text-primary-soft-fg underline underline-offset-2">{t.consent.more}</Link>
       </p>
       <div className="mt-3.5 grid grid-cols-2 gap-2">
         <Button onClick={() => choose('denied')}>{t.consent.reject}</Button>
