@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
     openGraph: { siteName: SITE_NAME, locale: t.seo.ogLocale, type: 'website' },
     twitter: { card: 'summary_large_image' },
     manifest: '/manifest.webmanifest',
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: SITE_NAME },
     // Ownership tokens for Google Search Console (HTML tag method) and Meta Business domain verification.
     verification: {
       google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
@@ -50,8 +51,8 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#fcfcfd' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c0d11' },
   ],
   width: 'device-width',
   initialScale: 1,
