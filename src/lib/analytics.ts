@@ -1,5 +1,5 @@
 /**
- * Third-party measurement, configured by environment variables at build time. Nothing is loaded unless an ID
+ * Optional measurement, configured by environment variables at build time. Nothing is loaded unless an ID
  * is set AND the visitor accepts in the consent banner. Tool inputs and results are never sent: no events
  * carry them, URLs never contain them, and Meta's automatic event/field collection is switched off.
  */
@@ -7,7 +7,13 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? '';
 /** When set, GA4 is loaded through this Tag Manager container (which holds the GA4 tag) instead of gtag.js directly. */
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? '';
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '';
-export const ANALYTICS_ENABLED = Boolean(GA_ID || GTM_ID || META_PIXEL_ID);
+const rawDevControlKey = (process.env.NEXT_PUBLIC_DEVCONTROL_KEY ?? '').trim();
+export const DEVCONTROL_PUBLIC_KEY = rawDevControlKey && rawDevControlKey !== 'off' ? rawDevControlKey : '';
+export const DEVCONTROL_PUBLIC_ORIGIN = (
+  process.env.NEXT_PUBLIC_DEVCONTROL_ORIGIN || 'https://devcontrol.up.railway.app'
+).replace(/\/$/, '');
+
+export const ANALYTICS_ENABLED = Boolean(GA_ID || GTM_ID || META_PIXEL_ID || DEVCONTROL_PUBLIC_KEY);
 
 export const CONSENT_KEY = 'parola_consent';
 export type Consent = 'granted' | 'denied';
@@ -24,6 +30,15 @@ export function trackerCsp(): { script: string; connect: string; img: string } {
     script.push('https://connect.facebook.net');
     connect.push('https://www.facebook.com', 'https://connect.facebook.net');
     img.push('https://www.facebook.com');
+  }
+  if (DEVCONTROL_PUBLIC_KEY) {
+    try {
+      const origin = new URL(DEVCONTROL_PUBLIC_ORIGIN).origin;
+      script.push(origin);
+      connect.push(origin);
+    } catch {
+      /* ignore invalid origin */
+    }
   }
   const join = (list: string[]) => (list.length ? ' ' + list.join(' ') : '');
   return { script: join(script), connect: join(connect), img: join(img) };

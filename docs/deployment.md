@@ -24,9 +24,15 @@ The existing `.railwayignore` excludes dependencies, environment files and gener
 
 For your own public deployment, update `SITE_HOST` in `src/lib/site.ts` and search source, tests and content for `parolaolustur.com` to update domain-specific expectations and copy. Verify canonical links, sitemap, robots and social metadata after the change. Merely setting an unrelated environment variable will not change the current hard-coded site identity.
 
-## Optional analytics
+## Optional analytics & DevControl error reporting
 
-Copy `.env.example` to `.env.local` only if configuring analytics. Leave all IDs empty to keep third-party measurement disabled. `NEXT_PUBLIC_` values are public and compiled into client assets; they must never contain secrets. Rebuild after changing them.
+Copy `.env.example` to `.env.local` only if configuring analytics or DevControl (`bahriyilmaz.dev/admin`) alert/report forwarding. Leave all IDs empty to keep third-party measurement disabled. `NEXT_PUBLIC_` values are public and compiled into client assets; they must never contain secrets. Rebuild after changing them.
+
+For server-side bug report forwarding to DevControl, configure:
+- `DEVCONTROL_ALERT_WEBHOOK`: DevControl alert/report webhook URL (server-only).
+- `DEVCONTROL_INGEST_KEY`: Bearer / `X-Api-Key` secret shared with DevControl (also authorizes `GET /api/reports?scope=list`).
+- Optional `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` for instant Telegram notifications.
+- Optional `NEXT_PUBLIC_DEVCONTROL_KEY` & `NEXT_PUBLIC_DEVCONTROL_ORIGIN` for consent-gated first-party analytics.
 
 Google Tag Manager container contents are controlled outside this repository. Review container tags before enabling one. The application consent gate is not a guarantee about arbitrary third-party tag behavior.
 

@@ -1,12 +1,13 @@
 'use client';
 
 import { Button } from '@/components/ui/form';
-import { ANALYTICS_ENABLED,CONSENT_KEY,GA_ID,GTM_ID,META_PIXEL_ID } from '@/lib/analytics';
+import { ANALYTICS_ENABLED, CONSENT_KEY, GA_ID, GTM_ID, META_PIXEL_ID } from '@/lib/analytics';
+import { DEVCONTROL_KEY, loadDevControl, stopDevControl } from '@/lib/devcontrol';
 import { useLocale } from '@/lib/i18n';
 import { usePreference } from '@/lib/preferences';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect,useRef,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** Fired by the footer's "cookie settings" link to show the banner again. */
 export const OPEN_CONSENT_EVENT = 'parola-consent-open';
@@ -62,7 +63,7 @@ function loadPixel() {
 }
 
 /**
- * KVKK/GDPR consent: GA4 and the Meta Pixel load only after "Accept"; "Reject" is equally prominent and loads
+ * KVKK/GDPR consent: analytics scripts load only after "Accept"; "Reject" is equally prominent and loads
  * nothing. The choice is stored locally and can be changed from the footer. Renders nothing when no tracker is configured.
  */
 export function ConsentBanner() {
@@ -78,11 +79,16 @@ export function ConsentBanner() {
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
   }, []);
 
-  // Load once consent is given; Meta needs an explicit page view per client-side navigation (GA4 tracks history itself).
+  // Load once consent is given; Meta needs an explicit page view per client-side navigation.
   useEffect(() => {
-    if (!ANALYTICS_ENABLED || consent !== 'granted') return;
+    if (!ANALYTICS_ENABLED) return;
+    if (consent !== 'granted') {
+      if (DEVCONTROL_KEY) stopDevControl();
+      return;
+    }
     loadGa();
     loadPixel();
+    if (DEVCONTROL_KEY) loadDevControl();
     if (META_PIXEL_ID && lastPath.current !== pathname) window.fbq?.('track', 'PageView');
     lastPath.current = pathname;
   }, [consent, pathname]);
@@ -92,7 +98,8 @@ export function ConsentBanner() {
   const choose = (value: 'granted' | 'denied') => {
     setConsent(value);
     setReopened(false);
-    // Withdrawing consent cannot unload scripts already running; a reload starts the page without them.
+    if (value === 'denied' && DEVCONTROL_KEY) stopDevControl();
+    // Withdrawing consent cannot unload third-party scripts already running; a reload starts the page without them.
     if (value === 'denied' && (window.gtag || window.fbq)) window.location.reload();
   };
 
@@ -100,16 +107,16 @@ export function ConsentBanner() {
     <section
       role="dialog"
       aria-label={t.consent.title}
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-xl shadow-slate-900/10 dark:shadow-black/40 sm:bottom-4 sm:p-5"
+      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-line bg-surface p-4 shadow-xl shadow-slate-900/10 dark:shadow-black/50 sm:bottom-4 sm:p-5"
     >
-      <h2 className="text-sm font-semibold text-slate-950 dark:text-white">{t.consent.title}</h2>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-zinc-400">
+      <h2 className="text-sm font-semibold text-fg">{t.consent.title}</h2>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
         {META_PIXEL_ID ? t.consent.textWithPixel : t.consent.text}{' '}
-        <Link href={href('/gizlilik')} className="font-medium text-blue-700 underline underline-offset-2 dark:text-blue-400">{t.consent.more}</Link>
+        <Link href={href('/gizlilik')} className="font-medium text-primary underline underline-offset-2">{t.consent.more}</Link>
       </p>
       <div className="mt-3.5 grid grid-cols-2 gap-2">
         <Button onClick={() => choose('denied')}>{t.consent.reject}</Button>
-        <Button onClick={() => choose('granted')}>{t.consent.accept}</Button>
+        <Button variant="primary" onClick={() => choose('granted')}>{t.consent.accept}</Button>
       </div>
     </section>
   );
