@@ -13,7 +13,7 @@ const RULES: [RegExp, string][] = [
   [/Güvenlik Seviyesi: Zayıf/g, 'Security level: Weak'],
   [/Skor: /g, 'Score: '],
   [/Örüntü modelinin tahmini tahmin sayısı \(log2\): /g, 'Estimated guesses by the pattern model (log2): '],
-  [/Tahmini Kırılma Süresi: Kesin kırılma süresi hesaplanamaz; bu bir örüntü tahminidir\./g, 'Estimated cracking time: an exact time cannot be computed; this is a pattern-based estimate.'],
+  [/Tahmini Kırılma Süresi: Kesin kırılma süresi hesaplanamaz \(ör\. çevrimiçi hız sınırlı saldırı ile Argon2id veya hızlı GPU MD5 saldırısı arasında milyarlarca kat fark vardır\); bu değer zxcvbn örüntü modeline dayalı yaklaşık tahmindir\./g, 'Estimated cracking time: an exact time cannot be computed (online rate-limited, Argon2id, and fast GPU hashing differ by orders of magnitude); this is an approximate zxcvbn pattern estimate.'],
   [/Öneriler:/g, 'Suggestions:'],
   [/Bu analiz güvenlik garantisi değildir\./g, 'This analysis is not a security guarantee.'],
   [/Eş dağılımlı örnekleme varsayımıyla üst sınır: /g, 'Upper bound assuming uniform random sampling: '],
@@ -37,6 +37,8 @@ const RULES: [RegExp, string][] = [
   [/Neden: /g, 'Reason: '],
   [/Standart \$2a\$\/\$2b\$ modular crypt biçimiyle birebir eşleşiyor\./g, 'Exactly matches the standard $2a$/$2b$ modular crypt format.'],
   [/Standart Argon2 PHC dize biçimiyle birebir eşleşiyor\./g, 'Exactly matches the standard Argon2 PHC string format.'],
+  [/Standart \$scrypt\$ encoded hash biçimiyle eşleşiyor\./g, 'Matches the encoded $scrypt$ hash format.'],
+  [/Standart PBKDF2 encoded hash biçimiyle eşleşiyor\./g, 'Matches the encoded PBKDF2 hash format.'],
   [/(\d+) hex basamak \((\d+)-bit\)\. Yalnız uzunluk eşleşmesi; algoritma kesin belirlenemez\./g, '$1 hex digits ($2-bit). Length match only; the algorithm cannot be determined for certain.'],
   [/Bilinmeyen veya geçersiz hash formatı\./g, 'Unknown or invalid hash format.'],
   [/\/\/ HEADER \(Üstbilgi\):/g, '// HEADER:'],
@@ -46,7 +48,7 @@ const RULES: [RegExp, string][] = [
   [/İmza algoritması HS256\. iss\/aud yalnız beklenti girilmişse denetlenir\./g, 'Signature algorithm HS256. iss/aud are checked only when an expectation is given.'],
   [/Yalnız PEM kapsayıcı analizi; sertifika güven zinciri doğrulanmaz\./g, 'PEM container analysis only; the certificate trust chain is not validated.'],
   [/Geçici anahtarlarla eğitim demosu; ortak sır gösterilmez\./g, 'Educational demo with ephemeral keys; the shared secret is not shown.'],
-  [/Kesin kırılma süresi hesaplanamaz; bu bir örüntü tahminidir\./g, 'An exact cracking time cannot be computed; this is a pattern-based estimate.'],
+  [/Kesin kırılma süresi hesaplanamaz \(ör\. çevrimiçi hız sınırlı saldırı ile Argon2id veya hızlı GPU MD5 saldırısı arasında milyarlarca kat fark vardır\); bu değer zxcvbn örüntü modeline dayalı yaklaşık tahmindir\./g, 'An exact cracking time cannot be computed (online rate-limited, Argon2id, and fast GPU hashing differ by orders of magnitude); this is an approximate zxcvbn pattern estimate.'],
   [/Hex Format \(64 karakter \/ 256-bit\):/g, 'Hex (64 characters / 256-bit):'],
   [/Base64URL Format \(43 karakter\):/g, 'Base64URL (43 characters):'],
   // Verdicts
@@ -127,6 +129,11 @@ const RULES: [RegExp, string][] = [
   [/^Desteklenmeyen KDF\.$/, 'Unsupported KDF.'],
   [/^Desteklenmeyen algoritma: (.+)$/, 'Unsupported algorithm: $1'],
   [/^bcrypt en fazla 72 UTF-8 bayt kabul eder\.$/, 'bcrypt accepts at most 72 UTF-8 bytes.'],
+  [/^Payload geçerli bir JSON nesnesi olmalı\.$/, 'The payload must be a valid JSON object.'],
+  [/^Beklenen iss \/ aud geçerli bir JSON nesnesi olmalı\.$/, 'Expected iss / aud must be a valid JSON object.'],
+  [/^Geçersiz Base64 verisi\.$/, 'Invalid Base64 data.'],
+  [/^Geçersiz URL kodlaması\.$/, 'Invalid URL encoding.'],
+  [/^İmza geçerli Base64 değil\.$/, 'The signature is not valid Base64.'],
 ];
 
 /** English version of an engine message or report; Turkish pages get the text unchanged. */

@@ -1,6 +1,6 @@
 import { MasterHashTool } from '@/components/hash/MasterHashTool';
 import { Breadcrumb } from '@/components/tools/ToolPage';
-import { PageHeader,Panel } from '@/components/ui/form';
+import { Notice,PageHeader,Panel } from '@/components/ui/form';
 import { HASH_ALGORITHMS,HASH_CATEGORIES } from '@/lib/hash/registry';
 import { hashCategoryEmpty,hashCategoryName,hashText } from '@/lib/i18n/hash-text';
 import { localizePath } from '@/lib/i18n/routing';
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // At most five names keep the description within the ~160 characters search results show.
     description: t.categoryDescription(cat.count ? `${HASH_ALGORITHMS.filter((x) => x.category === cat.key).slice(0, 5).map((x) => x.name).join(', ')}${cat.count > 5 ? '…' : '.'}` : hashCategoryEmpty(lang), cat.count),
     path: `/hash/kategori/${cat.slug}`,
+    noindex: cat.count === 0,
   });
 }
 
@@ -54,24 +55,30 @@ export default async function CategoryPage({ params }: Props) {
       </div>
 
       <Panel className="p-5 sm:p-6">
-        <MasterHashTool initialCategory={cat.key} initialAlgorithm={algos[0]?.slug} />
+        {algos.length > 0 ? (
+          <MasterHashTool initialCategory={cat.key} initialAlgorithm={algos[0]?.slug} />
+        ) : (
+          <Notice role="status">{hashCategoryEmpty(lang)}</Notice>
+        )}
       </Panel>
 
-      <section aria-labelledby="algorithms" className="space-y-3">
-        <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.01em] text-slate-950 dark:text-white">{t.hashPage.categoryAlgorithms}</h2>
-        <ul className="divide-y divide-slate-200 dark:divide-zinc-800 overflow-hidden rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
-          {algos.map((a) => (
-            <li key={a.slug}>
-              <Link href={localizePath(`/hash/${a.slug}`, lang)} className="flex flex-col gap-0.5 px-4 py-3 hover:bg-slate-50 dark:hover:bg-zinc-800/60 sm:flex-row sm:items-baseline sm:gap-4">
-                <span className="shrink-0 text-sm font-medium text-slate-900 dark:text-zinc-100 sm:w-44">{a.name}</span>
-                <span className="min-w-0 text-[13px] text-slate-600 dark:text-zinc-400">
-                  {a.category === 'parola-kdf' ? 'Encoded hash' : `${a.bits} bit`} · {hashText(a, lang).securityLabel}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {algos.length > 0 && (
+        <section aria-labelledby="algorithms" className="space-y-3">
+          <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.categoryAlgorithms}</h2>
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+            {algos.map((a) => (
+              <li key={a.slug}>
+                <Link href={localizePath(`/hash/${a.slug}`, lang)} className="flex flex-col gap-0.5 px-4 py-3 transition-colors hover:bg-surface-muted sm:flex-row sm:items-baseline sm:gap-4">
+                  <span className="shrink-0 text-sm font-medium text-fg sm:w-44">{a.name}</span>
+                  <span className="min-w-0 text-[13px] text-muted">
+                    {a.category === 'parola-kdf' ? t.hashPage.kdfOutput : `${a.bits} bit`} · {hashText(a, lang).securityLabel}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

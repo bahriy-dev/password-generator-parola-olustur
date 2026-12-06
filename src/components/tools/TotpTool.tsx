@@ -1,9 +1,10 @@
 'use client';
 import { useLocale } from '@/lib/i18n';
 import { localizeMessage } from '@/lib/i18n/messages';
-import { Button,CopyButton,Field,Notice,TextInput } from '@/components/ui/form';
+import { Button, CopyButton, Field, Notice, TextInput } from '@/components/ui/form';
 import { workerJob } from '@/lib/worker-client';
-import { useCallback,useEffect,useId,useRef,useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 const STEP = 30;
 
@@ -12,21 +13,37 @@ export function TotpTool() {
   const { t, lang } = useLocale();
   const id = useId();
   const [secret, setSecret] = useState('');
+  const [visible, setVisible] = useState(false);
   const [active, setActive] = useState(false);
   const [code, setCode] = useState('');
   const [remaining, setRemaining] = useState(0);
   const [error, setError] = useState('');
   const windowRef = useRef(-1);
+  const controllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
   const compute = useCallback(async () => {
+    controllerRef.current?.abort();
+    const job = new AbortController();
+    controllerRef.current = job;
     try {
-      const { token } = JSON.parse(await workerJob<string>({ tool: { id: 'totp-generator', inputVal: secret, secondaryInput: '', tertiaryInput: '', optionNumber: 0, mode: '' } })) as { token: string };
-      setCode(token);
-      setError('');
+      const { token } = JSON.parse(
+        await workerJob<string>(
+          { tool: { id: 'totp-generator', inputVal: secret, secondaryInput: '', tertiaryInput: '', optionNumber: 0, mode: '' } },
+          job.signal,
+        ),
+      ) as { token: string };
+      if (controllerRef.current === job) {
+        setCode(token);
+        setError('');
+      }
     } catch (e) {
-      setActive(false);
-      setCode('');
-      setError(e instanceof Error ? localizeMessage(e.message, lang) : t.totp.failed);
+      if (controllerRef.current === job && !job.signal.aborted) {
+        setActive(false);
+        setCode('');
+        setError(e instanceof Error ? localizeMessage(e.message, lang) : t.totp.failed);
+      }
     }
   }, [secret, lang, t.totp.failed]);
 
@@ -43,7 +60,10 @@ export function TotpTool() {
     };
     tick();
     const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      controllerRef.current?.abort();
+    };
   }, [active, compute]);
 
   return (
@@ -53,27 +73,42 @@ export function TotpTool() {
         onSubmit={(e) => {
           e.preventDefault();
           windowRef.current = -1;
+          setError('');
           setActive(true);
         }}
       >
         <Field label={t.totp.secret} htmlFor={id} hint={t.totp.secretHint}>
-          <TextInput
-            id={id}
-            type="password"
-            mono
-            value={secret}
-            onChange={(e) => {
-              setSecret(e.target.value.replace(/\s/g, ''));
-              setActive(false);
-              setCode('');
-            }}
-            placeholder="JBSWY3DPEHPK3PXP"
-            autoComplete="off"
-            spellCheck={false}
-          />
+          <div className="relative">
+            <TextInput
+              id={id}
+              type={visible ? 'text' : 'password'}
+              mono
+              value={secret}
+              onChange={(e) => {
+                controllerRef.current?.abort();
+                setSecret(e.target.value.replace(/\s/g, ''));
+                setActive(false);
+                setCode('');
+                setError('');
+              }}
+              placeholder="JBSWY3DPEHPK3PXP"
+              autoComplete="off"
+              spellCheck={false}
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setVisible((v) => !v)}
+              aria-label={visible ? t.common.hide : t.common.show}
+              aria-pressed={visible}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-subtle transition-colors hover:text-fg cursor-pointer"
+            >
+              {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
         </Field>
-        <p className="text-[13px] text-slate-600 dark:text-zinc-400">
-          <span className="font-medium text-slate-700 dark:text-zinc-300">{t.runner.params}</span> {t.totp.params}
+        <p className="text-[13px] text-muted">
+          <span className="font-medium text-fg">{t.runner.params}</span> {t.totp.params}
         </p>
         <Button type="submit" variant="primary" disabled={!secret}>
           {t.totp.generate}
@@ -83,14 +118,14 @@ export function TotpTool() {
       {error && <Notice tone="error">{error}</Notice>}
 
       {active && code && (
-        <section aria-label={t.totp.code} className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 px-4 py-3">
+        <section aria-label={t.totp.code} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface-muted/60 px-4 py-3.5">
           <div>
-            <output aria-live="polite" className="font-mono text-3xl tracking-[0.2em] text-slate-900 dark:text-zinc-100 tabular-nums">
+            <output aria-live="polite" className="font-mono text-3xl tracking-[0.2em] text-fg tabular-nums">
               {code.slice(0, 3)} {code.slice(3)}
             </output>
-            <div className="mt-2 flex items-center gap-2 text-[13px] text-slate-600 dark:text-zinc-400">
-              <span className="h-1 w-32 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800" aria-hidden>
-                <span className={`block h-full rounded-full ${remaining <= 5 ? 'bg-amber-500' : 'bg-blue-600'}`} style={{ width: `${(remaining / STEP) * 100}%` }} />
+            <div className="mt-2 flex items-center gap-2 text-[13px] text-muted">
+              <span className="h-1.5 w-32 overflow-hidden rounded-full bg-line" aria-hidden>
+                <span className={`block h-full rounded-full transition-all ${remaining <= 5 ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${(remaining / STEP) * 100}%` }} />
               </span>
               <span className="tabular-nums">{t.totp.remaining(remaining)}</span>
             </div>

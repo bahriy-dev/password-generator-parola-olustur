@@ -31,6 +31,7 @@ vigenereCipher,
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { ecdhDemo,fingerprint,generateKeyPair,pemBytes,rsaCrypt,signature } from './asymmetric';
+import { formatSearchSpace } from './entropy';
 import { equalText } from './security';
 
 const NAMED_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
@@ -61,15 +62,16 @@ export async function executeTool({id,inputVal,secondaryInput,tertiaryInput,opti
           }
 
           case 'entropy-calculator': {
-            const poolSize = new Set(inputVal.split('')).size || 1;
-            const len = inputVal.length;
+            const chars = Array.from(inputVal);
+            const poolSize = new Set(chars).size || 1;
+            const len = chars.length;
             const searchSpaceBits = Math.round(len * Math.log2(poolSize) * 100) / 100;
-            const searchSpace = Math.pow(poolSize, len);
+            const searchSpaceText = formatSearchSpace(poolSize, len);
             return (
               `Eş dağılımlı örnekleme varsayımıyla üst sınır: ${searchSpaceBits} bit\n` +
               `Uzunluk: ${len} karakter\n` +
               `Benzersiz Karakter Havuzu: ${poolSize}\n` +
-              `Teorik Kombinasyon Uzayı: 2^${Math.round(searchSpaceBits)} (~${searchSpace.toExponential(2)})`
+              `Teorik Kombinasyon Uzayı: 2^${Math.round(searchSpaceBits)} (~${searchSpaceText})`
             );
             break;
           }
@@ -92,8 +94,9 @@ export async function executeTool({id,inputVal,secondaryInput,tertiaryInput,opti
           }
 
           case 'hash-verifier': {
-            if (secondaryInput.startsWith('$')) return verifyKdf(inputVal, secondaryInput.trim()) ? 'Eşleşiyor' : 'Eşleşmiyor';
-            return ['md5','sha1','sha256'].find(a => equalText(computeGeneralHash(a,inputVal),secondaryInput.trim().toLowerCase())) || 'Eşleşmiyor';
+            const expected = secondaryInput.trim();
+            if (expected.startsWith('$')) return verifyKdf(inputVal, expected) ? 'Eşleşiyor' : 'Eşleşmiyor';
+            return ['md5','sha1','sha256'].find(a => equalText(computeGeneralHash(a,inputVal),expected.toLowerCase())) || 'Eşleşmiyor';
           }
 
           case 'bcrypt-generator': {
@@ -180,7 +183,16 @@ export async function executeTool({id,inputVal,secondaryInput,tertiaryInput,opti
           }
 
           case 'jwt-encoder': {
-            return createJwt(JSON.parse(inputVal),secondaryInput);
+            let payload: unknown;
+            try {
+              payload = JSON.parse(inputVal);
+            } catch {
+              throw new Error('Payload geçerli bir JSON nesnesi olmalı.');
+            }
+            if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+              throw new Error('Payload geçerli bir JSON nesnesi olmalı.');
+            }
+            return createJwt(payload as Record<string, unknown>, secondaryInput);
           }
 
           case 'jwt-decoder': {
@@ -198,8 +210,22 @@ export async function executeTool({id,inputVal,secondaryInput,tertiaryInput,opti
 
           case 'jwt-verifier': {
             const signature = verifyJwtSignature(inputVal,secondaryInput);
-            const expected = tertiaryInput ? JSON.parse(tertiaryInput) : {};
-            const claims = validateJwtClaims(decodeJwt(inputVal).payload, expected.iss, expected.aud);
+            let expected: Record<string, unknown> = {};
+            if (tertiaryInput.trim()) {
+              let parsed: unknown;
+              try {
+                parsed = JSON.parse(tertiaryInput);
+              } catch {
+                throw new Error('Beklenen iss / aud geçerli bir JSON nesnesi olmalı.');
+              }
+              if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new Error('Beklenen iss / aud geçerli bir JSON nesnesi olmalı.');
+              }
+              expected = parsed as Record<string, unknown>;
+            }
+            const iss = typeof expected.iss === 'string' ? expected.iss : undefined;
+            const aud = typeof expected.aud === 'string' ? expected.aud : undefined;
+            const claims = validateJwtClaims(decodeJwt(inputVal).payload, iss, aud);
             return JSON.stringify({signature, claims, note:'İmza algoritması HS256. iss/aud yalnız beklenti girilmişse denetlenir.'},null,2);
           }
 
@@ -217,7 +243,14 @@ export async function executeTool({id,inputVal,secondaryInput,tertiaryInput,opti
           }
 
           case 'base64-tool': {
-            return mode === 'decode' ? bytesToString(base64ToBytes(inputVal)) : bytesToBase64(stringToBytes(inputVal));
+            if (mode === 'decode') {
+              try {
+                return bytesToString(base64ToBytes(inputVal.trim()));
+              } catch {
+                throw new Error('Geçersiz Base64 verisi.');
+              }
+            }
+            return bytesToBase64(stringToBytes(inputVal));
           }
 
           case 'hex-tool': {
@@ -230,7 +263,14 @@ export async function executeTool({id,inputVal,secondaryInput,tertiaryInput,opti
           }
 
           case 'url-tool': {
-            return mode === 'decode' ? decodeURIComponent(inputVal) : encodeURIComponent(inputVal).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+            if (mode === 'decode') {
+              try {
+                return decodeURIComponent(inputVal);
+              } catch {
+                throw new Error('Geçersiz URL kodlaması.');
+              }
+            }
+            return encodeURIComponent(inputVal).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
           }
 
           case 'html-entity-tool': {

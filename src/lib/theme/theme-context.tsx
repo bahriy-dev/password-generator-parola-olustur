@@ -1,7 +1,7 @@
 'use client';
 import { usePreference } from '../preferences';
 
-import React,{ createContext,useContext,useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
 type Theme = 'dark' | 'light';
 
@@ -14,8 +14,8 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme,setTheme]=usePreference<Theme>('parola_theme','light',['light','dark']);
-  useEffect(()=>{document.documentElement.classList.toggle('dark',theme==='dark');},[theme]);
+  const [theme, setTheme] = usePreference<Theme>('parola_theme', 'light', ['light', 'dark']);
+  useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
@@ -23,7 +23,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
-      <div className={theme === 'dark' ? 'dark' : ''}>{children}</div>
+      {children}
     </ThemeContext.Provider>
   );
 }

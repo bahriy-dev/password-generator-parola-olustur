@@ -1,18 +1,18 @@
 import zxcvbn from 'zxcvbn';
-import { equalText,randomBytes } from './security';
+import { equalText, randomBytes } from './security';
 /**
  * Cryptographic Engineering Toolkit Engine
  * Local cryptographic computations; page assets may use the network.
  */
 
 import { blake256 } from '@noble/hashes/blake1.js';
-import { blake2b,blake2s } from '@noble/hashes/blake2.js';
+import { blake2b, blake2s } from '@noble/hashes/blake2.js';
 import { blake3 } from '@noble/hashes/blake3.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { hmac } from '@noble/hashes/hmac.js';
-import { md5,ripemd160,sha1 } from '@noble/hashes/legacy.js';
-import { sha224,sha256,sha384,sha512 } from '@noble/hashes/sha2.js';
-import { sha3_224,sha3_256,sha3_384,sha3_512 } from '@noble/hashes/sha3.js';
+import { md5, ripemd160, sha1 } from '@noble/hashes/legacy.js';
+import { sha224, sha256, sha384, sha512 } from '@noble/hashes/sha2.js';
+import { sha3_224, sha3_256, sha3_384, sha3_512 } from '@noble/hashes/sha3.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
 // --- Utility Functions ---
@@ -64,10 +64,10 @@ export interface PasswordStrengthReport {
 }
 
 export function evaluatePasswordStrength(password: string): PasswordStrengthReport {
-  if(password.length>256)throw new Error('Güç analizi en fazla 256 karakter kabul eder.');
-  const estimate=zxcvbn(password);
-  const levels:PasswordStrengthReport['level'][]=['Zayıf','Zayıf','Orta','Güçlü','Çok Güçlü'];
-  return {score:estimate.score*25,level:levels[estimate.score],entropyBits:Math.round(estimate.guesses_log10/Math.log10(2)*10)/10,crackTimeEstimate:'Kesin kırılma süresi hesaplanamaz; bu bir örüntü tahminidir.',feedback:[estimate.feedback.warning,...estimate.feedback.suggestions].filter(Boolean)};
+  if (password.length > 256) throw new Error('Güç analizi en fazla 256 karakter kabul eder.');
+  const estimate = zxcvbn(password);
+  const levels: PasswordStrengthReport['level'][] = ['Zayıf', 'Zayıf', 'Orta', 'Güçlü', 'Çok Güçlü'];
+  return { score: estimate.score * 25, level: levels[estimate.score], entropyBits: Math.round(estimate.guesses_log10 / Math.log10(2) * 10) / 10, crackTimeEstimate: 'Kesin kırılma süresi hesaplanamaz (ör. çevrimiçi hız sınırlı saldırı ile Argon2id veya hızlı GPU MD5 saldırısı arasında milyarlarca kat fark vardır); bu değer zxcvbn örüntü modeline dayalı yaklaşık tahmindir.', feedback: [estimate.feedback.warning, ...estimate.feedback.suggestions].filter(Boolean) };
 }
 
 export function validatePasswordPolicy(password: string, minLength = 12): { valid: boolean; rules: { name: string; passed: boolean }[] } {
@@ -85,7 +85,7 @@ export function comparePasswords(p1: string, p2: string): { match: boolean; simi
   return { match, similarity: match ? 100 : 0 };
 }
 
-export { generateKdf,verifyKdf } from './kdf';
+export { generateKdf, verifyKdf } from './kdf';
 // --- CATEGORY 3: General Hash Algorithms ---
 export function computeGeneralHash(algorithm: string, input: string): string {
   const bytes = stringToBytes(input);
@@ -161,6 +161,7 @@ export function verifyJwtSignature(token: string, secret: string, expectedAlgori
     if (parts.length !== 3) return false;
     const message = `${parts[0]}.${parts[1]}`;
     const header = JSON.parse(base64UrlDecode(parts[0]));
+    if (!header || typeof header !== 'object' || Array.isArray(header)) return false;
     const alg = header.alg;
     if (alg !== expectedAlgorithm || !['HS256', 'HS384', 'HS512'].includes(alg) || header.crit || header.b64 === false || stringToBytes(secret).length < 32) return false;
 
@@ -187,7 +188,7 @@ export function generateUuidV4(): string {
   bytes[6] = (bytes[6] & 15) | 64;
   bytes[8] = (bytes[8] & 63) | 128;
   const hex = bytesToHex(bytes);
-  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 export function generateUuidV7(): string {
@@ -217,7 +218,7 @@ export function generateSecureToken(bytesLength = 32, format: 'hex' | 'base64' |
 
 export function decodeBase32(input: string): Uint8Array {
   const text = input.toUpperCase().replace(/=+$/, '');
-  if (!/^[A-Z2-7]+$/.test(text) || ![0,2,4,5,7].includes(text.length % 8)) throw new Error('Geçersiz Base32 anahtarı.');
+  if (!/^[A-Z2-7]+$/.test(text) || ![0, 2, 4, 5, 7].includes(text.length % 8)) throw new Error('Geçersiz Base32 anahtarı.');
   let buffer = 0, bits = 0;
   const bytes: number[] = [];
   for (const char of text) {
@@ -229,7 +230,7 @@ export function decodeBase32(input: string): Uint8Array {
   return new Uint8Array(bytes);
 }
 export function generateHotp(secret: string, counter: number, digits = 6): string {
-  if (!Number.isSafeInteger(counter) || counter < 0 || ![6,7,8].includes(digits)) throw new Error('Geçersiz OTP parametreleri.');
+  if (!Number.isSafeInteger(counter) || counter < 0 || ![6, 7, 8].includes(digits)) throw new Error('Geçersiz OTP parametreleri.');
   const data = new Uint8Array(8);
   new DataView(data.buffer).setBigUint64(0, BigInt(counter));
   const digest = hmac(sha1, decodeBase32(secret), data);
@@ -237,7 +238,7 @@ export function generateHotp(secret: string, counter: number, digits = 6): strin
   const value = new DataView(digest.buffer, digest.byteOffset).getUint32(offset) & 0x7fffffff;
   return String(value % 10 ** digits).padStart(digits, '0');
 }
-export function generateTotp(secret: string, timeStep = 30, epoch = Math.floor(Date.now()/1000), digits = 6): { token: string; secondsRemaining: number } {
+export function generateTotp(secret: string, timeStep = 30, epoch = Math.floor(Date.now() / 1000), digits = 6): { token: string; secondsRemaining: number } {
   if (!Number.isSafeInteger(timeStep) || timeStep < 1 || !Number.isSafeInteger(epoch) || epoch < 0) throw new Error('Geçersiz zaman.');
   return { token: generateHotp(secret, Math.floor(epoch / timeStep), digits), secondsRemaining: timeStep - epoch % timeStep };
 }
@@ -252,7 +253,8 @@ export function rot13(str: string): string {
 }
 
 export function caesarCipher(str: string, shift = 3, decrypt = false): string {
-  const s = decrypt ? (26 - (shift % 26)) % 26 : shift % 26;
+  const norm = ((Math.trunc(shift) % 26) + 26) % 26;
+  const s = decrypt ? (26 - norm) % 26 : norm;
   return str.replace(/[a-zA-Z]/g, (c) => {
     const code = c.charCodeAt(0);
     const base = code >= 97 ? 97 : 65;
@@ -303,7 +305,15 @@ export async function aesGcmDecrypt(envelope: string, password: string): Promise
     throw new Error('Şifreli veri geçerli değil. Şifreleme çıktısının tamamını ({"v":1,… ile başlayan metni) yapıştırın.');
   }
   if (data?.v !== 1 || data.kdf !== 'PBKDF2-SHA256' || data.iterations !== 600000) throw new Error('Desteklenmeyen şifreli veri biçimi.');
-  const salt = new Uint8Array(base64ToBytes(data.salt)), iv = new Uint8Array(base64ToBytes(data.iv)), ciphertext = new Uint8Array(base64ToBytes(data.ciphertext));
+  if (typeof data.salt !== 'string' || typeof data.iv !== 'string' || typeof data.ciphertext !== 'string') throw new Error('Bozuk şifreli veri.');
+  let salt: Uint8Array<ArrayBuffer>, iv: Uint8Array<ArrayBuffer>, ciphertext: Uint8Array<ArrayBuffer>;
+  try {
+    salt = new Uint8Array(base64ToBytes(data.salt));
+    iv = new Uint8Array(base64ToBytes(data.iv));
+    ciphertext = new Uint8Array(base64ToBytes(data.ciphertext));
+  } catch {
+    throw new Error('Bozuk şifreli veri.');
+  }
   if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error('Bozuk şifreli veri.');
   const key = await aesKey(password, salt, data.iterations);
   let plain: ArrayBuffer;
@@ -322,14 +332,14 @@ export function deriveHkdf(ikm: string, salt: string, info: string, length = 32)
   return bytesToHex(derived);
 }
 
-export function validateJwtClaims(payload: unknown, issuer?: string, audience?: string, now = Math.floor(Date.now()/1000)): { valid: boolean; errors: string[] } {
+export function validateJwtClaims(payload: unknown, issuer?: string, audience?: string, now = Math.floor(Date.now() / 1000)): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {valid:false,errors:['Payload nesne olmalı.']};
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return { valid: false, errors: ['Payload nesne olmalı.'] };
   const p = payload as Record<string, unknown>;
-  for (const name of ['exp','nbf']) if (p[name] !== undefined && (typeof p[name] !== 'number' || !Number.isFinite(p[name]))) errors.push(`${name} sayısal olmalı.`);
+  for (const name of ['exp', 'nbf']) if (p[name] !== undefined && (typeof p[name] !== 'number' || !Number.isFinite(p[name]))) errors.push(`${name} sayısal olmalı.`);
   if (typeof p.exp === 'number' && now >= p.exp) errors.push('Token süresi dolmuş.');
   if (typeof p.nbf === 'number' && now < p.nbf) errors.push('Token henüz geçerli değil.');
   if (issuer && p.iss !== issuer) errors.push('Issuer uyuşmuyor.');
   if (audience && p.aud !== audience && !(Array.isArray(p.aud) && p.aud.includes(audience))) errors.push('Audience uyuşmuyor.');
-  return {valid: errors.length===0, errors};
+  return { valid: errors.length === 0, errors };
 }

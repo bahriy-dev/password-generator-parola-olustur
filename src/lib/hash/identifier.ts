@@ -38,6 +38,33 @@ export function identifyHash(rawHash: string): HashIdentificationMatch[] {
     }
   }
 
+  // 2b. Check for scrypt encoded format
+  if (/^\$scrypt\$ln=\d+,r=\d+,p=\d+\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/.test(hash)) {
+    const alg = HASH_ALGORITHMS.find((a) => a.slug === 'scrypt');
+    if (alg) {
+      matches.push({
+        algorithm: alg,
+        confidence: 'Yüksek',
+        matchReason: 'Standart $scrypt$ encoded hash biçimiyle eşleşiyor.',
+      });
+      return matches;
+    }
+  }
+
+  // 2c. Check for PBKDF2 encoded format
+  const pbkdfMatch = hash.match(/^\$pbkdf2-(sha256|sha512|sha1)\$i=\d+\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/);
+  if (pbkdfMatch) {
+    const alg = HASH_ALGORITHMS.find((a) => a.slug === `pbkdf2-hmac-${pbkdfMatch[1]}`);
+    if (alg) {
+      matches.push({
+        algorithm: alg,
+        confidence: 'Yüksek',
+        matchReason: 'Standart PBKDF2 encoded hash biçimiyle eşleşiyor.',
+      });
+      return matches;
+    }
+  }
+
   // 3. Hexadecimal length checks
   const isHex = /^[0-9a-fA-F]+$/.test(hash);
   const len = hash.length;

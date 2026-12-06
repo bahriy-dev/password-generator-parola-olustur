@@ -30,7 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ lan
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '0 96px',
-          background: '#f8fafc',
+          background: '#fcfcfd',
           color: '#0f172a',
         }}
       >
