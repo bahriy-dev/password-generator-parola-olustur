@@ -1,16 +1,17 @@
 'use client';
-import { Button,Field,Notice,OutputBlock,Segmented,TextArea,TextInput,CopyButton } from '@/components/ui/form';
+import { Button, Field, Notice, OutputBlock, Segmented, TextArea, TextInput, CopyButton } from '@/components/ui/form';
 import type { SecurityTool } from '@/lib/tools-registry';
 import { workerJob } from '@/lib/worker-client';
-import { Eye,EyeOff } from 'lucide-react';
-import { useEffect,useId,useRef,useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { JwtDecoder } from './JwtDecoder';
 import { TotpTool } from './TotpTool';
 import { useLocale } from '@/lib/i18n';
 import { localizeMessage } from '@/lib/i18n/messages';
 import type { Locale } from '@/lib/i18n/routing';
 import type { UiDictionary } from '@/lib/i18n/ui';
-import { resolve,TOOL_UI,type InputKey,type InputSpec } from './tool-ui';
+import Link from 'next/link';
+import { resolve, TOOL_UI, type InputKey, type InputSpec } from './tool-ui';
 import { TOOL_UI_EN } from './tool-ui-en';
 
 type Values = Record<Exclude<InputKey, 'optionNumber'>, string> & { optionNumber: number };
@@ -26,7 +27,7 @@ function SecretInput({ id, value, onChange, placeholder, mono }: { id: string; v
         onClick={() => setVisible(!visible)}
         aria-label={visible ? t.common.hide : t.common.show}
         aria-pressed={visible}
-        className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-1.5 text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-subtle transition-colors hover:text-fg cursor-pointer"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -39,7 +40,7 @@ function InputField({ spec, mode, value, onChange }: { spec: InputSpec; mode: st
   const { t } = useLocale();
   const label = resolve(spec.label, mode)!;
   const placeholder = resolve(spec.placeholder, mode);
-  const labelNode = spec.optional ? <>{label} <span className="font-normal text-slate-500 dark:text-zinc-400">({t.common.optional})</span></> : label;
+  const labelNode = spec.optional ? <>{label} <span className="font-normal text-subtle">({t.common.optional})</span></> : label;
   return (
     <Field label={labelNode} htmlFor={id} hint={spec.hint}>
       {spec.kind === 'secret' ? (
@@ -79,21 +80,21 @@ function Report({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-slate-800 dark:text-zinc-200">{label}</h3>
+        <h3 className="text-sm font-medium text-fg">{label}</h3>
         <CopyButton value={value} />
       </div>
-      <div className="rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 px-3 py-2.5 text-sm">
+      <div className="rounded-xl border border-line bg-surface-muted/60 px-3.5 py-3 text-sm">
         {entries ? (
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5">
             {entries.map(([key, val]) => (
               <div key={key} className="contents">
-                <dt className="text-slate-600 dark:text-zinc-400">{key}</dt>
-                <dd className="min-w-0 break-all font-mono text-[13px] text-slate-900 dark:text-zinc-100">{typeof val === 'object' ? JSON.stringify(val) : String(val)}</dd>
+                <dt className="text-muted">{key}</dt>
+                <dd className="min-w-0 break-all font-mono text-[13px] text-fg">{typeof val === 'object' ? JSON.stringify(val) : String(val)}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p className="whitespace-pre-wrap break-words text-slate-800 dark:text-zinc-200">{value}</p>
+          <p className="whitespace-pre-wrap break-words text-fg">{value}</p>
         )}
       </div>
     </div>
@@ -102,7 +103,15 @@ function Report({ label, value }: { label: string; value: string }) {
 
 function JwtVerification({ value }: { value: string }) {
   const { t, lang } = useLocale();
-  const parsed = JSON.parse(value) as { signature: boolean; claims: { valid: boolean; errors: string[] } };
+  let parsed: { signature: boolean; claims: { valid: boolean; errors: string[] } } | null = null;
+  try {
+    parsed = JSON.parse(value) as { signature: boolean; claims: { valid: boolean; errors: string[] } };
+  } catch {
+    parsed = null;
+  }
+  if (!parsed || typeof parsed !== 'object' || !parsed.claims) {
+    return <Notice tone="error" role="alert">{t.common.failed}</Notice>;
+  }
   return (
     <div className="space-y-2">
       <Notice tone={parsed.signature ? 'success' : 'error'} role="status">
@@ -116,7 +125,7 @@ function JwtVerification({ value }: { value: string }) {
 }
 
 export function ToolRunner({ tool }: { tool: SecurityTool }) {
-  const { lang, t } = useLocale();
+  const { lang, t, href } = useLocale();
   const ui = (lang === 'en' ? TOOL_UI_EN : TOOL_UI)[tool.id];
   const [values, setValues] = useState<Values>({ inputVal: '', secondaryInput: '', tertiaryInput: '', optionNumber: tool.id === 'caesar-cipher' ? 3 : 0 });
   const [mode, setMode] = useState(ui?.modes?.[0]?.value ?? '');
@@ -129,7 +138,19 @@ export function ToolRunner({ tool }: { tool: SecurityTool }) {
   useEffect(() => () => controller.current?.abort(), []);
 
   if (tool.status === 'unavailable') {
-    return <Notice role="status">{t.runner.unavailable}</Notice>;
+    return (
+      <div className="space-y-3">
+        <Notice role="status">{t.runner.unavailable}</Notice>
+        {tool.id === 'aes-cbc' && (
+          <Notice tone="warning">
+            {t.runner.aesCbcWarning}{' '}
+            <Link href={href('/araclar/aes-gcm')} className="font-medium underline underline-offset-4">
+              {t.runner.aesCbcLink}
+            </Link>
+          </Notice>
+        )}
+      </div>
+    );
   }
   if (tool.id === 'jwt-decoder') return <JwtDecoder />;
   if (tool.id === 'totp-generator') return <TotpTool />;
@@ -199,7 +220,7 @@ export function ToolRunner({ tool }: { tool: SecurityTool }) {
           />
         )}
         {carried && (
-          <p role="status" className="text-[13px] text-emerald-700 dark:text-emerald-400">
+          <p role="status" className="text-[13px] text-success">
             {t.runner.carried}
           </p>
         )}
@@ -216,8 +237,8 @@ export function ToolRunner({ tool }: { tool: SecurityTool }) {
           />
         ))}
         {ui.params && (
-          <p className="text-[13px] text-slate-600 dark:text-zinc-400">
-            <span className="font-medium text-slate-700 dark:text-zinc-300">{t.runner.params}</span> {ui.params}
+          <p className="text-[13px] text-muted">
+            <span className="font-medium text-fg">{t.runner.params}</span> {ui.params}
           </p>
         )}
         <div className="flex items-center gap-2">
@@ -252,7 +273,7 @@ export function ToolRunner({ tool }: { tool: SecurityTool }) {
           <OutputBlock label={resultLabel} value={LABELLED_VALUES.has(tool.id) ? localizeMessage(result, lang) : result} />
         ))}
 
-      {ui.note && <p className="border-t border-slate-200 dark:border-zinc-800 pt-4 text-[13px] leading-relaxed text-slate-600 dark:text-zinc-400">{ui.note}</p>}
+      {ui.note && <p className="border-t border-line pt-4 text-[13px] leading-relaxed text-muted">{ui.note}</p>}
     </div>
   );
 }

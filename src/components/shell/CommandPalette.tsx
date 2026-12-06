@@ -1,11 +1,11 @@
 'use client';
 
 import { useLocale } from '@/lib/i18n';
-import { categoryText,toolText } from '@/lib/i18n/catalog';
-import { CornerDownLeft,Search } from 'lucide-react';
+import { categoryText, toolText } from '@/lib/i18n/catalog';
+import { CornerDownLeft, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect,useId,useMemo,useRef,useState } from 'react';
-import { hashLinks,infoLinks,normalizeSearch,primaryLinks,searchTools,toolHref } from './nav-data';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { hashLinks, infoLinks, normalizeSearch, primaryLinks, searchTools, toolHref } from './nav-data';
 
 /** Opens the palette from anywhere (header button, mobile button). */
 export const OPEN_SEARCH_EVENT = 'parola-search-open';
@@ -80,8 +80,8 @@ export function CommandPalette() {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[12vh] sm:px-4" role="presentation">
-      <div className="absolute inset-0 bg-slate-950/40 dark:bg-black/60" aria-hidden onClick={close} />
-      <div role="dialog" aria-modal="true" aria-label={t.search.label} className="relative w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl shadow-slate-950/20">
+      <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px] dark:bg-black/65" aria-hidden onClick={close} />
+      <div role="dialog" aria-modal="true" aria-label={t.search.label} className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-slate-950/20 dark:shadow-black/60">
         <div className="flex items-center gap-2.5 border-b border-line px-4">
           <Search className="size-4 shrink-0 text-subtle" aria-hidden />
           <input
@@ -122,7 +122,7 @@ export function CommandPalette() {
             }}
             className="h-12 w-full bg-transparent text-[15px] text-fg placeholder:text-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
-          <kbd className="hidden shrink-0 rounded border border-line px-1.5 font-sans text-[11px] text-subtle sm:inline">Esc</kbd>
+          <kbd className="hidden shrink-0 rounded-md border border-line bg-surface-muted px-1.5 py-0.5 font-sans text-[11px] text-muted sm:inline">Esc</kbd>
         </div>
         <ul id={listId} role="listbox" aria-label={t.search.label} className="max-h-[min(60vh,26rem)] overflow-y-auto p-1.5">
           {results.length === 0 ? (
@@ -139,7 +139,7 @@ export function CommandPalette() {
                   go(result);
                 }}
                 onMouseMove={() => setActive(index)}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${index === active ? 'bg-surface-muted' : ''}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors ${index === active ? 'bg-surface-muted' : ''}`}
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-fg">{result.label}</span>

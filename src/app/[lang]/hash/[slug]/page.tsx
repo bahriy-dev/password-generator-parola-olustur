@@ -84,12 +84,12 @@ export default async function AlgorithmPage({ params }: Props) {
       </Panel>
 
       <section aria-labelledby="specs" className="space-y-3">
-        <h2 id="specs" className="text-lg font-semibold tracking-[-0.01em] text-slate-950 dark:text-white">{t.hashPage.specs}</h2>
-        <dl className="divide-y divide-slate-200 dark:divide-zinc-800 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none text-sm">
+        <h2 id="specs" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.specs}</h2>
+        <dl className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none text-sm">
           {facts.map(([label, value]) => (
-            <div key={label} className="grid grid-cols-1 gap-0.5 px-4 py-2.5 sm:grid-cols-[12rem_1fr] sm:gap-4">
-              <dt className="text-slate-600 dark:text-zinc-400">{label}</dt>
-              <dd className="text-slate-900 dark:text-zinc-100">{value}</dd>
+            <div key={label} className="grid grid-cols-1 gap-0.5 px-4 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
+              <dt className="text-muted">{label}</dt>
+              <dd className="text-fg">{value}</dd>
             </div>
           ))}
         </dl>
@@ -99,11 +99,11 @@ export default async function AlgorithmPage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="same-category" className="space-y-3">
-          <h2 id="same-category" className="text-lg font-semibold tracking-[-0.01em] text-slate-950 dark:text-white">{t.hashPage.sameCategory}</h2>
+          <h2 id="same-category" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.sameCategory}</h2>
           <ul className="flex flex-wrap gap-1.5">
             {related.map((rel) => (
               <li key={rel.slug}>
-                <Link href={localizePath(`/hash/${rel.slug}`, lang)} className="inline-flex rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2 py-1 text-[13px] text-slate-700 dark:text-zinc-300 transition-colors hover:border-blue-300 hover:text-blue-700 dark:hover:border-blue-800 dark:hover:text-blue-300">
+                <Link href={localizePath(`/hash/${rel.slug}`, lang)} className="inline-flex rounded-lg border border-line bg-surface px-2.5 py-1 text-[13px] text-muted transition-colors hover:border-primary/40 hover:text-primary-soft-fg">
                   {rel.name}
                 </Link>
               </li>

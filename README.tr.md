@@ -1,62 +1,43 @@
-# Parola Oluştur
+# Parola Oluştur — Güvenlik ve Geliştirici Araçları
 
-[English](README.md) · [Canlı uygulama](https://parolaolustur.com) · [Katkı rehberi](CONTRIBUTING.md)
+[English](README.md) · [Canlı uygulama](https://parolaolustur.com) · [Katkı rehberi](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Dağıtım](docs/deployment.md)
 
-MIT lisanslı, Türkçe ve İngilizce tarayıcı araçları. Bu depo bir web uygulamasıdır; yayımlanmış bir npm SDK değildir.
+MIT lisanslı, Türkçe ve İngilizce tarayıcı tabanlı güvenlik ve kriptografi geliştirici araçları platformu.
 
-Next.js/React ile tarayıcıda parola, hash ve kriptografi araçları.
+Parola Oluştur günlük teknik işlemleri kolaylaştıran bir **yardımcı araç platformudur**; bir parola yöneticisi değildir ve ürettiğiniz gizli verileri saklamaz. Parolalarınızı KeePassXC veya Bitwarden gibi güvenilir bir parola yöneticisinde saklayın.
+
+## Neler yapılabilir?
+
+- **Parola, Passphrase ve PIN:** Web Crypto CSPRNG (modulo sapmasız reddetme örneklemesi) ile rastgele parola, 7.776 kelimelik resmi EFF Long Wordlist (CC BY 3.0) ve genişletilmiş temiz Türkçe kelime listesiyle bağımsız/eşit olasılıklı passphrase, PIN, toplu üretim ve zxcvbn örüntü analizi.
+- **Hash, KDF ve Sağlama Toplamları:** SHA-2, SHA-3, BLAKE2b, BLAKE3, Keccak-256, RIPEMD-160, CRC32/CRC32C, Adler-32, FNV-1a, MurmurHash3, çoklu hash, hash tanımlama/doğrulama; Argon2 (id/i/d), scrypt, PBKDF2-HMAC, bcrypt.
+- **Şifreleme, Token ve Veri Dönüştürme:** AES-256-GCM (AEAD), RSA-OAEP/PSS, ECDSA P-256, Ed25519, HKDF-SHA256, HMAC, JWT oluşturma/çözme/doğrulama, HOTP/TOTP, UUID v4/v7, NanoID, Base64, Hex, URL ve HTML Entity.
+- **PWA ve Bildirim Altyapısı:** Android 13–16 dinamik temalı `monochrome` + `maskable` + `any` PWA ikonları, sürümlü Service Worker (`/sw.js`), RFC 9116 `/.well-known/security.txt`, isteğe bağlı hata bildirim formu (`/api/reports`) ve DevControl webhook entegrasyonu.
 
 ## Çalıştırma
 
-Node.js 24+ ve npm: `npm ci`, ardından `npm run dev`.
+Node.js 24+ ve npm gerekir: `npm ci`, ardından `npm run dev`.
 
-## Kalite kontrolleri
+Üretim derlemesi için `npm run build && npm start`.
 
-- `npm run typecheck`
+## Kalite ve güvenlik kontrolleri
+
+- `npm run typecheck` (`tsc --noEmit`)
 - `npm run lint -- --max-warnings 0`
-- `npm test`: referans/diferansiyel kriptografi ve kısıt testleri.
+- `npm test`: kriptografi referans vektörleri, kısıt, katalog, rapor API ve denetim testleri
 - `npm run build`
-- `npx playwright install chromium firefox webkit` ve `npm run test:e2e`: araç akışları; sitemap'teki her URL için 200, self-canonical, benzersiz title/description, Open Graph, geçerli JSON-LD, tek H1 ve mobilde taşmama; ana sayfalarda açık ve koyu temada axe WCAG 2.1 AA.
-- `npm audit --omit=dev`
-- `npm run package:source`: bağımlılık, derleme önbelleği ve .env dosyaları olmadan kaynak paketi.
+- `npx playwright install chromium firefox webkit` ve `npm run test:e2e`: araç akışları, hidrasyon, sitemap SEO/meta ve açık/koyu temada axe WCAG 2.1 AA denetimi
+- `npm audit --omit=dev --audit-level=moderate`
 
-## Arayüz yapısı
+## Güvenlik sınırları ve referanslar
 
-- `src/components/shell`: tüm sayfaları saran kabuk (header, araç araması, açılır kapanır kenar menüsü, mobil drawer).
-- `src/components/ui/form.tsx`: ortak form, düğme ve sonuç bileşenleri.
-- `src/components/tools/tool-ui.ts`: her aracın alanları, modları ve sonuç biçimi; `ToolRunner` bunları işler. JWT decoder ve TOTP özel görünümlere sahiptir.
-- `src/lib/seo.tsx`: sayfa bazlı metadata (canonical, Open Graph, Twitter) ve JSON-LD yardımcıları.
-- Tema `html.dark` sınıfıyla seçilir; Tailwind `dark:` varyantı bu sınıfa bağlıdır.
+- Rastgelelik Web Crypto CSPRNG (`crypto.getRandomValues`) kullanır; `Math.random()` kullanılmaz; güvenli kaynak yoksa işlem hata verir.
+- Araç girdileri ve sonuçlar tarayıcı dışına gönderilmez (ağır işlemler iptal edilebilir Web Worker içinde çalışır; dosyalar 10 MiB ile sınırlıdır).
+- `AES-CBC`, `ChaCha20-Poly1305` ve `Shamir` araçları devre dışıdır; `MD5` ve `SHA-1` için güvenlik uyarıları gösterilir.
+- Bu proje bağımsız üçüncü taraf güvenlik denetiminden geçmemiştir ve %100 güvenlik garantisi verilmez; JavaScript sabit zamanlı çalışmayı garanti edemez.
+- Resmi standart referansları:
+  - [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) · [NIST SP 800-38D (AES-GCM)](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+  - [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+  - [EFF Dice-Generated Passphrases (CC BY 3.0)](https://www.eff.org/dice) (`eff_large_wordlist.txt` SHA-256: `addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e`)
+  - [RFC 9106 (Argon2)](https://www.rfc-editor.org/rfc/rfc9106) · [RFC 7519 (JWT)](https://www.rfc-editor.org/rfc/rfc7519) · [RFC 4226 (HOTP)](https://www.rfc-editor.org/rfc/rfc4226) · [RFC 6238 (TOTP)](https://www.rfc-editor.org/rfc/rfc6238) · [RFC 9116 (security.txt)](https://www.rfc-editor.org/rfc/rfc9116)
 
-## Davranış ve sınırlar
-
-- Rastgelelik Web Crypto CSPRNG kullanır; güvenli kaynak yoksa işlem hata verir.
-- İmkânsız parola/PIN seçenekleri açık hatadır; kısıtları ihlal eden geri dönüş yoktur.
-- Yerel TR/EN kelime listelerinin gerçek boyutu arayüzde gösterilir. EFF listesi değildir.
-- Üretici arama alanı ile zxcvbn örüntü tahmini farklı ölçümlerdir; tek bir parolanın gerçek entropisi veya kesin kırılma süresi iddia edilmez.
-- Hash kataloğu yalnız gerçek implementasyonları içerir. Eski taklit algoritmalar kaldırılmıştır. MD5/SHA-1 miras uyumluluğu içindir.
-- AES-CBC, ChaCha20 ve Shamir araçları devre dışıdır. Bilinmeyen algoritma/araç hiçbir zaman SHA-256 çıktısına dönüşmez.
-- Argon2 için PHC; scrypt/PBKDF2 için salt ve parametreleri taşıyan uygulama encoded biçimi kullanılır. Bunların ikisi için evrensel PHC uyumluluğu iddia edilmez.
-- AES-GCM v1: PBKDF2-SHA256, 600.000 iterasyon, 16 bayt salt, 12 bayt IV ve doğrulama etiketi. Eski anahtar kesme/sıfır doldurma formatı desteklenmez.
-- JWT HS256 varsayılan doğrulama algoritmasıdır. İmza ve claim sonuçları ayrıdır; iss/aud yalnız kullanıcı beklentisiyle doğrulanır.
-- RSA OAEP/PSS SHA-256, P-256 ECDSA ve tarayıcı destekliyorsa Ed25519; PEM anahtarları SPKI/PKCS#8 biçimindedir. PEM kapsayıcı incelemesi sertifika güven zinciri doğrulaması değildir.
-- SHA-1 ön ek aracı ihlal veritabanına bağlanmaz. Uygulama girdilerini sunucuya gönderen bir özellik yoktur. Statik dosyalar ağ kullanır; dil/tema tercihleri localStorage kullanır.
-- Ağır işlemler iptal edilebilir Worker içinde; dosyalar 10 MiB ile sınırlı ve bellekte işlenir (streaming desteği yoktur).
-- JavaScript için mutlak constant-time garantisi verilmez.
-- Nonce CSP nedeniyle sayfalar dinamik render edilir. Mevcut animasyonlar için yalnız style attribute istisnası vardır; production script eval/inline istisnası yoktur.
-
-## Referanslar
-
-- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
-- https://www.rfc-editor.org/rfc/rfc4226
-- https://www.rfc-editor.org/rfc/rfc6238
-- https://github.com/BLAKE3-team/BLAKE3/blob/master/test_vectors/test_vectors.json
-- https://github.com/paulmillr/noble-hashes/blob/main/test/blake.test.ts
-
-Değişikliklerin bulgu bazında karşılığı ve doğrulama sınırları: `docs/remediation.md`.
-
-## Açık kaynak
-
-Katkılar için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimleri için [SECURITY.md](SECURITY.md), kendi sunucunda çalıştırmak için [dağıtım rehberi](docs/deployment.md). Kullanım ve değişiklik yapma koşulları [MIT lisansında](LICENSE) belirtilmiştir.
-
-Analitik varsayılan olarak kapalıdır. İsteğe bağlı analitik kimlikleri `.env.example` dosyasında açıklanır; kimlik yapılandırıldığında takip kodu yalnız ziyaretçi izin verirse yüklenir.
+Güvenlik bildirimleri için [SECURITY.md](SECURITY.md) ve `/.well-known/security.txt`, kendi sunucunuzda çalıştırmak için [dağıtım rehberi](docs/deployment.md).

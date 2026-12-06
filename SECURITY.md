@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/bahriy-dev/parola-olustur/security/advisories/new) for exploitable findings. Include the affected commit, impact, minimal reproduction, browser/Node version, and synthetic test data. Do not post real credentials or an exploit involving another person's data.
+Use [GitHub private vulnerability reporting](https://github.com/bahriy-dev/password-generator-parola-olustur/security/advisories/new) for exploitable findings (also published at `/.well-known/security.txt`). Include the affected commit, impact, minimal reproduction, browser/Node version, and synthetic test data. Do not post real credentials or an exploit involving another person's data.
 
 If private reporting is unavailable, open an issue requesting a private contact channel without disclosing the vulnerability. No response-time or bounty commitment is implied.
 

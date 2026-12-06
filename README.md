@@ -1,6 +1,6 @@
-# Parola Oluştur
+# Parola Oluştur — Security & Developer Tools
 
-**Browser-based password generation, hashing, and cryptography tools — in Turkish and English.**
+**Free browser-based security and cryptography developer tools — in Turkish and English.**
 
 [![CI](https://github.com/bahriy-dev/password-generator-parola-olustur/actions/workflows/ci.yml/badge.svg)](https://github.com/bahriy-dev/password-generator-parola-olustur/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -8,7 +8,9 @@
 
 [Live application](https://parolaolustur.com) · [Türkçe](README.tr.md) · [Contributing](CONTRIBUTING.md) · [Deployment](docs/deployment.md) · [Security](SECURITY.md)
 
-Generate passwords and passphrases, inspect tokens, compare hashes, and experiment with cryptographic operations without sending tool inputs to an application API. Computation runs in the browser; expensive operations use a cancellable Web Worker.
+Generate passwords and passphrases, inspect JWTs, derive KDF hashes, compute checksums, and perform symmetric/asymmetric cryptographic operations locally in the browser. Expensive computations run inside a cancellable Web Worker.
+
+Parola Oluştur is a **utility toolkit** for developers and everyday security tasks—it is **not** a password manager and never stores generated secrets. Store credentials in a dedicated password manager such as KeePassXC or Bitwarden.
 
 This repository is a self-hostable **Next.js application**, not a published npm SDK or an independently audited cryptography library.
 
@@ -16,14 +18,14 @@ This repository is a self-hostable **Next.js application**, not a published npm 
 
 | Area | Capabilities |
 | --- | --- |
-| Passwords | Configurable random passwords, TR/EN passphrases, PINs, bulk generation, strength estimates |
-| Hashing | SHA-2, SHA-3, BLAKE2b, BLAKE3, Keccak, hash identification and verification |
-| Password derivation | Argon2 variants, scrypt, PBKDF2, bcrypt generation and verification |
-| Tokens & encoding | JWT, HOTP/TOTP, UUID, NanoID, secure tokens, Base64, hex, URL encoding |
-| Cryptography | AES-GCM, HMAC, HKDF, RSA, ECDSA, browser-dependent Ed25519, ECDH demonstration |
-| Interface | Turkish and English routes, light/dark themes, search, responsive forms |
+| Passwords & Passphrases | Configurable random passwords, official EFF 7,776-word (CC BY 3.0) & expanded Turkish passphrases with independent uniform Web Crypto sampling, PINs, bulk generation, zxcvbn pattern check |
+| Hashing & Checksums | SHA-2, SHA-3, BLAKE2b, BLAKE3, Keccak-256, RIPEMD-160, CRC32/CRC32C, Adler-32, FNV-1a, MurmurHash3, multi-hash, hash identification, and verification |
+| Password Derivation (KDF) | Argon2id / Argon2i / Argon2d, scrypt, PBKDF2-HMAC, bcrypt generation and verification |
+| Tokens & Encoding | JWT (encode, decode, HS256 verify), HOTP/TOTP, UUID v4/v7, NanoID, secure tokens, Base64, Hex, URL, HTML entity |
+| Cryptography & Keys | AES-256-GCM (AEAD), RSA-OAEP/PSS, ECDSA (P-256), browser-dependent Ed25519, HKDF-SHA256, HMAC, PEM container parser, SPKI fingerprint, ECDH demo |
+| PWA & Interface | Turkish and English routes, light/dark themes, command palette (`⌘K`), Android adaptive/maskable/monochrome PWA icons, versioned Service Worker, in-app issue reporting |
 
-The tool registry records availability explicitly. AES-CBC, ChaCha20-Poly1305, and Shamir are unavailable; legacy hashes and classical ciphers are for compatibility or education.
+Tool availability is enforced explicitly in the registry and execution engine: unauthenticated `AES-CBC`, `ChaCha20-Poly1305`, and `Shamir` are disabled (`noindex`), and legacy hashes (`MD5`, `SHA-1`) display explicit security warnings.
 
 ## Quick start
 
@@ -45,7 +47,7 @@ npm run build
 npm start
 ```
 
-Use HTTPS outside localhost so browser cryptography and clipboard APIs work. See [self-hosting and Railway](docs/deployment.md) for configuration and domain changes.
+Use HTTPS outside localhost so browser Web Crypto, clipboard, and Service Worker APIs work. See [self-hosting and Railway](docs/deployment.md) for configuration and optional DevControl alert/report forwarding.
 
 ## Development commands
 
@@ -53,57 +55,47 @@ Use HTTPS outside localhost so browser cryptography and clipboard APIs work. See
 | --- | --- |
 | `npm run dev` | Local development server |
 | `npm run check` | Type checking, lint, unit tests, production build |
-| `npm test` | Reference vectors, differential checks, content and capability tests |
-| `npm run test:tools` | Extended tool tests; can be CPU/memory intensive |
-| `npm run test:e2e` | Playwright flows, route metadata and accessibility checks |
+| `npm test` | Reference vectors, differential checks, content, capability, report, and audit tests |
+| `npm run test:tools` | Extended tool fuzz tests |
+| `npm run test:e2e` | Playwright flows, route metadata, and WCAG 2.1 AA accessibility checks |
 | `npm run lint -- --max-warnings 0` | Strict lint check used by CI |
 | `npm audit --omit=dev` | Production dependency advisories |
 | `npm run package:source` | Source archive excluding local configuration and generated files |
 
-Install browser binaries and build before running end-to-end tests:
-
-```bash
-npx playwright install --with-deps chromium firefox webkit
-npm run build
-npm run test:e2e
-```
-
-Playwright starts the production server on port 3100. The all-tools sweep runs in Chromium; other test suites also exercise Firefox, WebKit, and a mobile device profile. Tests are evidence of specific behaviors, not a security certification.
-
 ## Architecture
 
 ```text
-src/app/                 App Router pages and locale-aware routes
-src/components/          Generator, tool forms, navigation and shared UI
+src/app/                 App Router pages, locale routes, /api/reports, /api/health, PWA icon routes
+src/components/          Generator, tool forms, navigation, ReportDialog, PwaRegistrar, shared UI
 src/content/             Tool explanations and educational content
-src/lib/crypto.ts        Password, PIN and passphrase generation
+src/lib/crypto.ts        Random password, PIN, and independent-sampling passphrase generation
+src/lib/wordlists/       Official EFF 7,776 Long Wordlist (CC BY 3.0) + expanded Turkish wordlist
 src/lib/tools-engine.ts  Tool execution and algorithm dispatch
-src/lib/hash/            Hash implementations, registry and identification
+src/lib/hash/            Hash implementations, registry, and identification
 src/lib/crypto.worker.ts Worker entry point for expensive computations
 src/lib/i18n/            Translations and public URL mapping
-src/proxy.ts             Routing and request-specific CSP
-tests/                  Unit, differential and browser tests
+src/proxy.ts             Routing and request-specific CSP nonces
+public/sw.js             Versioned Network-First/Cache-First Service Worker
+public/.well-known/      RFC 9116 security.txt
+tests/                   Unit, differential, report API, audit, and browser E2E tests
 ```
 
-See [developer architecture](docs/architecture.md) for adding a tool and reusing internal functions.
+## Privacy, boundaries & references
 
-## Privacy and boundaries
+- **Randomness:** Web Crypto CSPRNG (`crypto.getRandomValues`) with rejection sampling (no `Math.random()`, zero modulo bias). Missing secure randomness fails explicitly.
+- **Local processing:** Tool inputs, files (up to 10 MiB in memory), keys, and outputs are never sent to any application server.
+- **Voluntary bug reports:** Submitting the optional "Report an issue" modal (`POST /api/reports`) sends only the issue category, page path, optional user note, and generated tracking ID—never tool inputs or passwords.
+- **Optional analytics:** Disabled by default. When configured via environment variables, analytics load only after explicit visitor consent.
+- **No independent audit:** This project has not undergone an independent third-party cryptographic audit, and JavaScript cannot guarantee constant-time execution.
+- **Standards & references:**
+  - [NIST SP 800-63B — Digital Identity Guidelines](https://pages.nist.gov/800-63-3/sp800-63b.html)
+  - [NIST SP 800-38D — AES-GCM](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+  - [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+  - [EFF Dice-Generated Passphrases (CC BY 3.0)](https://www.eff.org/dice) (`eff_large_wordlist.txt` SHA-256: `addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e`)
+  - [RFC 9106 (Argon2)](https://www.rfc-editor.org/rfc/rfc9106) · [RFC 7519 (JWT)](https://www.rfc-editor.org/rfc/rfc7519) · [RFC 4226 (HOTP)](https://www.rfc-editor.org/rfc/rfc4226) · [RFC 6238 (TOTP)](https://www.rfc-editor.org/rfc/rfc6238) · [RFC 9116 (`security.txt`)](https://www.rfc-editor.org/rfc/rfc9116)
 
-- Randomness uses Web Crypto with rejection sampling; missing secure randomness fails explicitly.
-- Tool inputs and outputs are processed locally by application code. Hosting still involves network requests for pages and assets.
-- Optional Google Analytics/Tag Manager and Meta integrations are disabled when their environment IDs are empty. When configured, they load after consent. Review third-party container configuration separately; self-hosters can leave these integrations disabled.
-- Language, theme, and consent preferences use browser storage. Clipboard copies and downloaded output are controlled by the user.
-- File operations are in memory and limited to 10 MiB. There is no streaming file processing.
-- Strength estimates are not guarantees of cracking time. Local passphrase wordlists are not EFF wordlists.
-- The SHA-1 prefix tool does not query a breach database. A JWT decode is not signature verification, and a PEM inspection is not certificate-chain validation.
-- JavaScript does not provide a blanket constant-time guarantee. Browser extensions, device compromise, and modified hosting can defeat application-level protections.
-
-See [SECURITY.md](SECURITY.md) for reporting vulnerabilities and [the historical remediation notes](docs/remediation.md) for earlier implementation changes.
-
-## Contributing
-
-Bug reports, reproducible test cases, translation improvements, documentation, and focused pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Never include real passwords, private keys, tokens, or personal data in an issue.
+See [SECURITY.md](SECURITY.md) for reporting vulnerabilities and [docs/remediation.md](docs/remediation.md) for historical security notes.
 
 ## License
 
-[MIT](LICENSE) © 2026 Bahri Yilmaz. Third-party dependencies retain their own licenses. The license does not imply an independent security audit or endorsement.
+[MIT](LICENSE) © 2026 Bahri Yilmaz. The EFF Long Wordlist is licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) by the Electronic Frontier Foundation. Third-party dependencies retain their own licenses.

@@ -1,14 +1,15 @@
 'use client';
-import { Button,CopyButton,Field,Notice,Segmented,Select,TextArea,TextInput } from '@/components/ui/form';
+import { Button, CopyButton, Field, Notice, Segmented, Select, TextArea, TextInput } from '@/components/ui/form';
 import type { HashExecutionResult } from '@/lib/hash/engine';
 import { identifyHash } from '@/lib/hash/identifier';
-import { HASH_ALGORITHMS,HASH_CATEGORIES,type HashCategoryKey } from '@/lib/hash/registry';
+import { HASH_ALGORITHMS, HASH_CATEGORIES, type HashCategoryKey } from '@/lib/hash/registry';
 import { equalText } from '@/lib/security';
 import { useLocale } from '@/lib/i18n';
 import { hashCategoryName } from '@/lib/i18n/hash-text';
 import { localizeMessage } from '@/lib/i18n/messages';
 import { workerJob } from '@/lib/worker-client';
-import { useEffect,useId,useRef,useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useId, useRef, useState } from 'react';
 
 type Tab = 'single' | 'multi' | 'identify' | 'verify';
 type Message = { tone: 'info' | 'success' | 'error'; text: string };
@@ -18,7 +19,7 @@ const TAB_VALUES = ['single', 'multi', 'identify', 'verify'] as const;
 const MAX_FILE = 10 * 1024 * 1024;
 
 export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, initialTab = 'single' }: { initialAlgorithm?: string; initialCategory?: HashCategoryKey; initialTab?: Tab }) {
-  const { lang, t } = useLocale();
+  const { lang, t, href } = useLocale();
   const h = t.hash;
   const pool = HASH_ALGORITHMS.filter((a) => !initialCategory || a.category === initialCategory);
   const groups = HASH_CATEGORIES.map((c) => ({ ...c, name: hashCategoryName(c.key, lang), algorithms: pool.filter((a) => a.category === c.key) })).filter((g) => g.algorithms.length);
@@ -58,6 +59,7 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
 
   const active = tab === 'multi' ? HASH_ALGORITHMS.filter((a) => selected.includes(a.slug)) : HASH_ALGORITHMS.filter((a) => a.slug === algorithm);
   const needsKey = tab !== 'identify' && active.some((a) => a.requiresKey);
+  const hasBrokenSelected = (tab === 'single' || tab === 'multi' || tab === 'verify') && active.some((a) => a.security === 'kirilmis');
 
   async function run() {
     invalidate();
@@ -67,6 +69,10 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
     try {
       if (tab === 'identify') {
         setIdentified(identifyHash(text.trim()));
+        return;
+      }
+      if (tab === 'verify' && !expected.trim()) {
+        setMessage({ tone: 'error', text: h.expectedRequired });
         return;
       }
       if (tab === 'verify' && expected.trim().startsWith('$')) {
@@ -148,7 +154,7 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
             </Button>
             {file ? (
               <>
-                <span className="min-w-0 truncate text-slate-700 dark:text-zinc-300">{file.name} · {file.size.toLocaleString(t.common.numberLocale)} {t.common.bytes}</span>
+                <span className="min-w-0 truncate text-fg">{file.name} · {file.size.toLocaleString(t.common.numberLocale)} {t.common.bytes}</span>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -162,21 +168,21 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
                 </Button>
               </>
             ) : (
-              <span className="text-[13px] text-slate-600 dark:text-zinc-400">{h.fileHint}</span>
+              <span className="text-[13px] text-muted">{h.fileHint}</span>
             )}
           </div>
         )}
 
         {tab === 'multi' ? (
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-slate-800 dark:text-zinc-200">{h.algorithms} <span className="font-normal text-slate-600 dark:text-zinc-400">{h.selected(selected.length)}</span></legend>
+          <fieldset className="space-y-2.5">
+            <legend className="text-sm font-medium text-fg">{h.algorithms} <span className="font-normal text-muted">{h.selected(selected.length)}</span></legend>
             <div className="space-y-3">
               {multiGroups.map((group) => (
                 <div key={group.key}>
-                  <p className="mb-1.5 text-[13px] text-slate-600 dark:text-zinc-400">{group.name}</p>
+                  <p className="mb-1.5 text-[13px] text-muted">{group.name}</p>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3 lg:grid-cols-4">
                     {group.algorithms.map((a) => (
-                      <label key={a.slug} className="flex items-center gap-2 text-sm text-slate-800 dark:text-zinc-200 cursor-pointer">
+                      <label key={a.slug} className="flex items-center gap-2 text-sm text-fg cursor-pointer">
                         <input
                           type="checkbox"
                           className="size-5 accent-blue-600 sm:size-4"
@@ -227,6 +233,15 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
           </Field>
         )}
 
+        {hasBrokenSelected && (
+          <Notice tone="warning">
+            {h.brokenWarning}{' '}
+            <Link href={href('/araclar/argon2id-generator')} className="font-medium underline underline-offset-4">
+              {h.argon2Link}
+            </Link>
+          </Notice>
+        )}
+
         <div className="flex items-center gap-2">
           <Button type="submit" variant="primary" disabled={busy || (tab === 'multi' && !selected.length)}>
             {busy ? t.common.computing : h.actions[tab]}
@@ -241,11 +256,11 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
         identified.length === 0 ? (
           <Notice role="status">{h.noMatch}</Notice>
         ) : (
-          <ol className="divide-y divide-slate-200 dark:divide-zinc-800 rounded-md border border-slate-200 dark:border-zinc-800">
+          <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-muted/40">
             {identified.map((m) => (
-              <li key={m.algorithm.slug} className="flex flex-col gap-0.5 px-3 py-2.5 sm:flex-row sm:items-baseline sm:gap-4">
-                <span className="text-sm font-medium text-slate-900 dark:text-zinc-100 sm:w-48">{m.algorithm.name}</span>
-                <span className="text-[13px] text-slate-600 dark:text-zinc-400">{h.confidence}: {h.confidenceLevels[m.confidence] ?? m.confidence} · {localizeMessage(m.matchReason, lang)}</span>
+              <li key={m.algorithm.slug} className="flex flex-col gap-0.5 px-3.5 py-2.5 sm:flex-row sm:items-baseline sm:gap-4">
+                <span className="text-sm font-medium text-fg sm:w-48">{m.algorithm.name}</span>
+                <span className="text-[13px] text-muted">{h.confidence}: {h.confidenceLevels[m.confidence] ?? m.confidence} · {localizeMessage(m.matchReason, lang)}</span>
               </li>
             ))}
           </ol>
@@ -253,17 +268,17 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
       )}
 
       {results.length > 0 && (
-        <ul className="divide-y divide-slate-200 dark:divide-zinc-800 rounded-md border border-slate-200 dark:border-zinc-800">
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-muted/40">
           {results.map((r) => (
-            <li key={r.algorithm} className="space-y-1.5 px-3 py-3">
+            <li key={r.algorithm} className="space-y-1.5 px-3.5 py-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-slate-900 dark:text-zinc-100">
+                <span className="text-sm font-medium text-fg">
                   {HASH_ALGORITHMS.find((a) => a.slug === r.algorithm)?.name ?? r.algorithm}{' '}
-                  <span className="font-normal text-slate-600 dark:text-zinc-400">· {h.inputBytes(r.inputBytes.toLocaleString(t.common.numberLocale))}</span>
+                  <span className="font-normal text-muted">· {h.inputBytes(r.inputBytes.toLocaleString(t.common.numberLocale))}</span>
                 </span>
                 <CopyButton value={r.hash} />
               </div>
-              <p className="select-all break-all font-mono text-[13px] leading-relaxed text-slate-800 dark:text-zinc-200">{r.hash}</p>
+              <p className="select-all break-all font-mono text-[13px] leading-relaxed text-fg">{r.hash}</p>
             </li>
           ))}
         </ul>

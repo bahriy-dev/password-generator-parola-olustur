@@ -32,17 +32,17 @@ export default async function HashHubPage({ params }: LangParams) {
         <MasterHashTool />
       </Panel>
       <section aria-labelledby="algorithms" className="space-y-4">
-        <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.01em] text-slate-950 dark:text-white">{t.hashPage.algorithms}</h2>
+        <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.algorithms}</h2>
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {HASH_CATEGORIES.filter((c) => c.count > 0).map((category) => (
-            <div key={category.key} className="space-y-1.5">
+            <div key={category.key} className="space-y-2">
               <h3 className="text-sm font-medium">
-                <Link href={localizePath(`/hash/kategori/${category.slug}`, lang)} className="text-slate-900 dark:text-zinc-100 hover:underline underline-offset-4">{hashCategoryName(category.key, lang)}</Link>
+                <Link href={localizePath(`/hash/kategori/${category.slug}`, lang)} className="text-fg hover:underline underline-offset-4">{hashCategoryName(category.key, lang)}</Link>
               </h3>
               <ul className="flex flex-wrap gap-1.5">
                 {HASH_ALGORITHMS.filter((a) => a.category === category.key).map((a) => (
                   <li key={a.slug}>
-                    <Link href={localizePath(`/hash/${a.slug}`, lang)} className="inline-flex rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2 py-1 text-[13px] text-slate-700 dark:text-zinc-300 transition-colors hover:border-blue-300 hover:text-blue-700 dark:hover:border-blue-800 dark:hover:text-blue-300">
+                    <Link href={localizePath(`/hash/${a.slug}`, lang)} className="inline-flex rounded-lg border border-line bg-surface px-2.5 py-1 text-[13px] text-muted transition-colors hover:border-primary/40 hover:text-primary-soft-fg">
                       {a.name}
                     </Link>
                   </li>
