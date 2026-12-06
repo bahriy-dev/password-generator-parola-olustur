@@ -7,13 +7,15 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? '';
 /** When set, GA4 is loaded through this Tag Manager container (which holds the GA4 tag) instead of gtag.js directly. */
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? '';
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '';
-const rawDevControlKey = (process.env.NEXT_PUBLIC_DEVCONTROL_KEY ?? '').trim();
-export const DEVCONTROL_PUBLIC_KEY = rawDevControlKey && rawDevControlKey !== 'off' ? rawDevControlKey : '';
-export const DEVCONTROL_PUBLIC_ORIGIN = (
-  process.env.NEXT_PUBLIC_DEVCONTROL_ORIGIN || 'https://devcontrol.up.railway.app'
-).replace(/\/$/, '');
-
-export const ANALYTICS_ENABLED = Boolean(GA_ID || GTM_ID || META_PIXEL_ID || DEVCONTROL_PUBLIC_KEY);
+/**
+ * First-party usage analytics in DevControl (bahriyilmaz.dev/admin). The key is public (it only lets the
+ * collector accept events for this site); the tracker sends nothing before consent and stores no cookies.
+ * NEXT_PUBLIC_DEVCONTROL_KEY=off disables the tracker.
+ */
+const configuredKey = (process.env.NEXT_PUBLIC_DEVCONTROL_KEY || 'pk_HLIh1taMsSTiqqXY5DfsGmX0').trim();
+export const DEVCONTROL_KEY = configuredKey && configuredKey !== 'off' ? configuredKey : '';
+export const DEVCONTROL_ORIGIN = (process.env.NEXT_PUBLIC_DEVCONTROL_ORIGIN ?? 'https://devcontrol.up.railway.app').replace(/\/$/, '');
+export const ANALYTICS_ENABLED = Boolean(GA_ID || GTM_ID || META_PIXEL_ID || DEVCONTROL_KEY);
 
 export const CONSENT_KEY = 'parola_consent';
 export type Consent = 'granted' | 'denied';
@@ -31,9 +33,9 @@ export function trackerCsp(): { script: string; connect: string; img: string } {
     connect.push('https://www.facebook.com', 'https://connect.facebook.net');
     img.push('https://www.facebook.com');
   }
-  if (DEVCONTROL_PUBLIC_KEY) {
+  if (DEVCONTROL_KEY) {
     try {
-      const origin = new URL(DEVCONTROL_PUBLIC_ORIGIN).origin;
+      const origin = new URL(DEVCONTROL_ORIGIN).origin;
       script.push(origin);
       connect.push(origin);
     } catch {

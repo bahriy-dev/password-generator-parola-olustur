@@ -1,14 +1,12 @@
 'use client';
 /**
- * DevControl first-party analytics (bahriyilmaz.dev/admin): page views plus high-level product steps.
- * Inert unless NEXT_PUBLIC_DEVCONTROL_KEY is configured and the visitor accepts analytics in the consent banner.
- * Passwords, tool inputs, keys, and generated values are never sent.
+ * DevControl usage analytics (bahriyilmaz.dev/admin): page views plus a few product steps (generate → copy).
+ * Events carry only settings such as mode and length — never a password, passphrase, PIN or any tool input/result.
+ * Nothing loads or is sent until the visitor accepts in the consent banner; withdrawing stops it immediately.
  */
-const configuredKey = (process.env.NEXT_PUBLIC_DEVCONTROL_KEY ?? '').trim();
-export const DEVCONTROL_KEY = configuredKey && configuredKey !== 'off' ? configuredKey : '';
-export const DEVCONTROL_ORIGIN = (
-  process.env.NEXT_PUBLIC_DEVCONTROL_ORIGIN || 'https://devcontrol.up.railway.app'
-).replace(/\/$/, '');
+import { DEVCONTROL_KEY, DEVCONTROL_ORIGIN } from '@/lib/analytics';
+
+export { DEVCONTROL_KEY };
 
 type Dca = (...args: unknown[]) => void;
 declare global {
@@ -35,15 +33,16 @@ export function loadDevControl() {
   window.dca('consent', true);
 }
 
+/** Withdraws consent: the tracker stops, drops its unsent queue and forgets its session id. */
 export function stopDevControl() {
   if (typeof window !== 'undefined') window.dca?.('consent', false);
 }
 
-/** Sends a non-sensitive product event when DevControl analytics is active; otherwise a no-op. */
+/** Sends a non-sensitive product event when DevControl analytics is active; a no-op otherwise. Never throws. */
 export function track(name: string, props?: Record<string, string | number | boolean>) {
   try {
     window.dca?.('track', name, props ?? {});
   } catch {
-    /* analytics must never break the app */
+    /* analytics must never break the tool */
   }
 }

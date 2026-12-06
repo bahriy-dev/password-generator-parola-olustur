@@ -22,3 +22,15 @@ test('Turkish letters are classified as letters rather than symbols',()=>{
  assert.equal(res.uppercaseCount,3);
  assert.equal(res.symbolsCount,0);
 });
+
+test('Unicode passwords use the same code points for generation and analysis',()=>{
+ const randomOptions:RandomPasswordOptions={length:4,lowercase:false,uppercase:false,numbers:false,symbols:false,excludeSimilar:false,noAdjacentDuplicates:false,requireEachCategory:false,customCharset:'😀😁',excludedChars:''};
+ const result=analyzePassword('😀😁😀😁','random',{randomOptions});
+ assert.equal(result.length,4);
+ assert.equal(result.poolSize,2);
+ assert.equal(result.entropyBits,4);
+ assert.equal(result.uniqueChars,2);
+ assert.equal(result.symbolsCount,4);
+ assert.equal(result.repeatedChars,2);
+ assert.equal(analyzePassword('😀😀😁😁','random',{randomOptions}).consecutiveDuplicates,2);
+});

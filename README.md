@@ -1,6 +1,6 @@
 # Parola Oluştur — Security & Developer Tools
 
-**Free browser-based security and cryptography developer tools — in Turkish and English.**
+**Free browser-based security and cryptography developer tools — in Turkish and English.** Generate passwords, compare hashes, and inspect tokens locally in your browser.
 
 [![CI](https://github.com/bahriy-dev/password-generator-parola-olustur/actions/workflows/ci.yml/badge.svg)](https://github.com/bahriy-dev/password-generator-parola-olustur/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

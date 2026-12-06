@@ -99,7 +99,7 @@ export function ConsentBanner() {
     setConsent(value);
     setReopened(false);
     if (value === 'denied' && DEVCONTROL_KEY) stopDevControl();
-    // Withdrawing consent cannot unload third-party scripts already running; a reload starts the page without them.
+    // Withdrawing consent cannot unload scripts already running; a reload starts the page without them.
     if (value === 'denied' && (window.gtag || window.fbq)) window.location.reload();
   };
 

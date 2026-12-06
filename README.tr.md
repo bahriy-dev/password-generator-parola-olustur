@@ -1,8 +1,10 @@
 # Parola Oluştur — Güvenlik ve Geliştirici Araçları
 
-[English](README.md) · [Canlı uygulama](https://parolaolustur.com) · [Katkı rehberi](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Dağıtım](docs/deployment.md)
+Tarayıcında parola ve parola cümlesi üret, hash değerlerini karşılaştır ve token içeriklerini incele. Araçlar Türkçe ve İngilizce kullanılabilir.
 
-MIT lisanslı, Türkçe ve İngilizce tarayıcı tabanlı güvenlik ve kriptografi geliştirici araçları platformu.
+[English](README.md) · [Canlı uygulama](https://parolaolustur.com) · [Çalıştırma](#çalıştırma) · [Katkı rehberi](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [Dağıtım](docs/deployment.md)
+
+MIT lisanslı bu Next.js uygulaması, Türkçe ve İngilizce tarayıcı tabanlı güvenlik ve kriptografi geliştirici araçları platformudur; kendi sunucunda çalıştırabilirsin.
 
 Parola Oluştur günlük teknik işlemleri kolaylaştıran bir **yardımcı araç platformudur**; bir parola yöneticisi değildir ve ürettiğiniz gizli verileri saklamaz. Parolalarınızı KeePassXC veya Bitwarden gibi güvenilir bir parola yöneticisinde saklayın.
 

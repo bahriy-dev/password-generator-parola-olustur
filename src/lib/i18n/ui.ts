@@ -64,7 +64,7 @@ const tr = {
     cookieSettings: 'Çerez tercihleri',
   },
   generator: {
-    title: 'Parola oluşturucu',
+    title: 'Güçlü şifre ve parola oluşturucu',
     modeLabel: 'Üretim türü',
     modes: { random: 'Rastgele parola', passphrase: 'Parola ifadesi', pin: 'PIN' },
     output: 'Oluşturulan değer',
