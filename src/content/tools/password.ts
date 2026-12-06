@@ -96,27 +96,28 @@ export const passwordContent: ContentMap = {
       {
         title: 'Parola ifadesi nasıl oluşturulur?',
         blocks: [
-          'Seçtiğiniz dildeki kelime listesi tekrarlardan arındırılır, Web Crypto ile Fisher–Yates karıştırması yapılır ve ilk N kelime alınır. Böylece aynı kelime iki kez seçilmez. İsteğe bağlı olarak ilk harfler büyütülür, sona 100–999 arasında bir sayı ve bir sembol eklenir.',
+          'Her kelime, seçilen kelime listesinden Web Crypto API ve modulo sapması olmayan reddetme örneklemesiyle bağımsız ve eşit olasılıkla (tekrara izin verilerek) seçilir. İsteğe bağlı olarak ilk harfler büyütülür, sona 100–999 arasında bir sayı ve bir sembol eklenir.',
           'Büyük harfle başlatmak entropi hesabına eklenmez: her kelime aynı şekilde büyütüldüğü için saldırgan için yeni bir belirsizlik yaratmaz.',
         ],
       },
       {
         title: 'Kelime sayısına göre güç',
         blocks: [
-          'Bu sitedeki listeler EFF’in 7 776 kelimelik Diceware listesinden çok daha küçüktür: Türkçe liste 367, İngilizce liste 340 kelimedir. Bu nedenle kelime başına yaklaşık 8,5 bit elde edilir ve aynı güç için daha fazla kelime gerekir.',
+          'İngilizce seçeneğinde EFF’in resmi 7.776 kelimelik Long Wordlist’i (CC BY 3.0) kullanılır (~12,92 bit/kelime). Türkçe seçenekte ise temizlenmiş ve genişletilmiş Türkçe kelime listesi kullanılır. Entropi değerleri gerçek liste büyüklüğü üzerinden dinamik olarak hesaplanır.',
           {
             table: {
-              head: ['Kelime', 'Türkçe liste', 'Türkçe + sayı', 'İngilizce liste'],
+              head: ['Kelime sayısı', 'EFF İngilizce (7.776)', 'EFF + 3 haneli sayı'],
               rows: [
-                ['4', '34,1 bit', '43,9 bit', '33,6 bit'],
-                ['5', '42,6 bit', '52,4 bit', '42,0 bit'],
-                ['6', '51,1 bit', '60,9 bit', '50,4 bit'],
-                ['8', '68,0 bit', '77,9 bit', '67,2 bit'],
-                ['10', '85,0 bit', '94,8 bit', '83,9 bit'],
+                ['3', '38,8 bit', '48,6 bit'],
+                ['4', '51,7 bit', '61,5 bit'],
+                ['5', '64,6 bit', '74,4 bit'],
+                ['6', '77,5 bit', '87,4 bit'],
+                ['7', '90,5 bit', '100,3 bit'],
+                ['8', '103,4 bit', '113,2 bit'],
               ],
             },
           },
-          { note: 'Çevrimdışı saldırıya açık olabilecek kullanımlar (ör. şifreli dosya, parola yöneticisi ana parolası) için en az 8 kelime ve sayı eki önerilir. Daha yüksek güç gerekiyorsa [rastgele parola](/araclar/password-generator) kullanın.' },
+          { note: 'Çevrimdışı saldırıya açık olabilecek kullanımlar (ör. şifreli dosya, parola yöneticisi ana parolası) için EFF listesinde en az 6–8 kelime önerilir. Daha yüksek güç gerekiyorsa [rastgele parola](/araclar/password-generator) kullanın.' },
         ],
       },
       {

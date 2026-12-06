@@ -1,16 +1,16 @@
 'use client';
 
-import { Button,Checkbox,Field,Kbd,Notice,OutputBlock,Segmented,Select,TextInput,copyText,panelClass,selectedClass } from '@/components/ui/form';
-import { generatePassphrase,generatePin,generateRandomPassword } from '@/lib/crypto';
+import { Button, Checkbox, Field, Kbd, Notice, OutputBlock, Segmented, Select, TextInput, copyText, panelClass, selectedClass } from '@/components/ui/form';
+import { generatePassphrase, generatePin, generateRandomPassword } from '@/lib/crypto';
 import { analyzePassword } from '@/lib/entropy';
-import { buildSnippet,SNIPPET_LANGUAGES,type SnippetLanguage } from '@/lib/snippets';
-import { ENGLISH_WORDS,TURKISH_WORDS } from '@/lib/wordlists';
-import type { GenerationMode,PassphraseOptions,PinOptions,RandomPasswordOptions,StrengthLevel } from '@/types/password';
-import { Check,ChevronDown,ChevronRight,Copy,Eye,EyeOff,RotateCw } from 'lucide-react';
+import { buildSnippet, SNIPPET_LANGUAGES, type SnippetLanguage } from '@/lib/snippets';
+import { ENGLISH_WORDS, TURKISH_WORDS, WORDLIST_META } from '@/lib/wordlists';
+import type { GenerationMode, PassphraseOptions, PinOptions, RandomPasswordOptions, StrengthLevel } from '@/types/password';
+import { Check, ChevronDown, ChevronRight, Copy, Eye, EyeOff, RotateCw } from 'lucide-react';
 import { useLocale } from '@/lib/i18n';
 import { localizeMessage } from '@/lib/i18n/messages';
 import Link from 'next/link';
-import { useCallback,useEffect,useMemo,useState,type CSSProperties,type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 type OutputFormat = 'plain' | 'hex' | 'base64' | 'base64url';
 
@@ -28,10 +28,10 @@ const PRESETS: Record<'env' | 'db' | 'long', { options: Partial<RandomPasswordOp
 };
 
 const STRENGTH: Record<StrengthLevel, { text: string; bar: string; filled: number }> = {
-  weak: { text: 'text-red-700 dark:text-red-400', bar: 'bg-red-600', filled: 1 },
-  medium: { text: 'text-amber-700 dark:text-amber-400', bar: 'bg-amber-500', filled: 2 },
-  strong: { text: 'text-emerald-700 dark:text-emerald-400', bar: 'bg-emerald-600', filled: 3 },
-  very_strong: { text: 'text-emerald-700 dark:text-emerald-400', bar: 'bg-emerald-600', filled: 4 },
+  weak: { text: 'text-danger', bar: 'bg-red-600 dark:bg-red-400', filled: 1 },
+  medium: { text: 'text-warning', bar: 'bg-amber-500', filled: 2 },
+  strong: { text: 'text-success', bar: 'bg-emerald-600 dark:bg-emerald-400', filled: 3 },
+  very_strong: { text: 'text-success', bar: 'bg-emerald-600 dark:bg-emerald-400', filled: 4 },
 };
 
 const MODE_VALUES = ['random', 'passphrase', 'pin'] as const;
@@ -49,7 +49,7 @@ function Characters({ value }: { value: string }) {
   return (
     <>
       {Array.from(value).map((char, index) => (
-        <span key={index} className={/[0-9]/.test(char) ? 'text-blue-700 dark:text-blue-300' : /[A-Za-z]/.test(char) ? undefined : 'text-amber-700 dark:text-amber-300'}>
+        <span key={index} className={/[0-9]/.test(char) ? 'text-blue-700 dark:text-blue-300' : /\p{L}/u.test(char) ? undefined : 'text-amber-700 dark:text-amber-300'}>
           {char}
         </span>
       ))}
@@ -58,6 +58,8 @@ function Characters({ value }: { value: string }) {
 }
 
 function LengthControl({ label, value, min, max, presets, unit, onChange }: { label: string; value: number; min: number; max: number; presets: number[]; unit: string; onChange: (value: number) => void }) {
+  const id = useId();
+  const unitId = `${id}-unit`;
   const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n)));
   // Typed text is kept as a draft so intermediate values ("1" on the way to "12") are not clamped mid-keystroke.
   const [draft, setDraft] = useState<string | null>(null);
@@ -66,25 +68,28 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
     setDraft(null);
   };
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={`len-${label}`} className="text-sm font-medium text-slate-800 dark:text-zinc-200">
+        <label htmlFor={id} className="text-sm font-medium text-fg">
           {label}
         </label>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {presets.map((preset) => (
             <button
               key={preset}
               type="button"
-              onClick={() => onChange(preset)}
+              onClick={() => {
+                setDraft(null);
+                onChange(preset);
+              }}
               aria-pressed={value === preset}
-              className={`h-9 min-w-9 rounded border px-1.5 text-[13px] tabular-nums cursor-pointer transition-colors sm:h-7 sm:min-w-8 ${value === preset ? selectedClass : 'border-transparent text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'}`}
+              className={`h-9 min-w-9 rounded-lg border px-2 text-[13px] tabular-nums cursor-pointer transition-colors sm:h-7 sm:min-w-8 ${value === preset ? selectedClass : 'border-transparent text-muted hover:bg-surface-muted hover:text-fg'}`}
             >
               {preset}
             </button>
           ))}
           <TextInput
-            id={`len-${label}`}
+            id={id}
             type="number"
             inputMode="numeric"
             min={min}
@@ -98,10 +103,10 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
             }}
             onBlur={commit}
             onKeyDown={(e) => e.key === 'Enter' && commit()}
-            className="h-9! ml-1 w-16 px-2 text-right tabular-nums sm:h-7!"
-            aria-describedby={`len-${label}-unit`}
+            className="h-9! ml-1 w-16 rounded-lg! px-2! text-right tabular-nums sm:h-7!"
+            aria-describedby={unitId}
           />
-          <span id={`len-${label}-unit`} className="text-[13px] text-slate-600 dark:text-zinc-400">{unit}</span>
+          <span id={unitId} className="text-[13px] text-muted">{unit}</span>
         </div>
       </div>
       <input
@@ -109,7 +114,10 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
         min={min}
         max={max}
         value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => {
+          setDraft(null);
+          onChange(Number(e.target.value));
+        }}
         aria-label={label}
         style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         className="w-full"
@@ -121,7 +129,7 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-slate-800 dark:text-zinc-200">{title}</legend>
+      <legend className="text-sm font-medium text-fg">{title}</legend>
       {children}
     </fieldset>
   );
@@ -143,6 +151,13 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
   const [copied, setCopied] = useState(false);
   const [snippetLanguage, setSnippetLanguage] = useState<SnippetLanguage>('dotenv');
   const [nonce, setNonce] = useState(0);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    };
+  }, []);
 
   const random = (patch: Partial<RandomPasswordOptions>) => setRandomOptions((o) => ({ ...o, ...patch }));
   const passphrase = (patch: Partial<PassphraseOptions>) => setPassphraseOptions((o) => ({ ...o, ...patch }));
@@ -171,14 +186,24 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
     if (!displayed) return;
     if (await copyText(displayed)) {
       setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 1600);
     }
   }, [displayed]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable) return;
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+        target.isContentEditable ||
+        document.querySelector('[role="dialog"]')
+      ) {
+        return;
+      }
       if (e.key === 'r' || e.key === 'R') regenerate();
       else if (e.key === 'c' || e.key === 'C') copy();
       else if (e.key === 'h' || e.key === 'H') setVisible((v) => !v);
@@ -193,20 +218,22 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         {heading}
-        <Segmented label={g.modeLabel} value={mode} options={MODE_VALUES.map((value) => ({ value, label: g.modes[value] }))} onChange={setMode} />
+        <div className="shrink-0">
+          <Segmented label={g.modeLabel} value={mode} options={MODE_VALUES.map((value) => ({ value, label: g.modes[value] }))} onChange={setMode} />
+        </div>
       </div>
 
       {/* 1. Result */}
-      <section aria-label={g.output} className={panelClass}>
+      <section aria-label={g.output} className={`${panelClass} overflow-hidden`}>
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
           <output
             aria-live="polite"
             aria-label={g.outputLabel}
-            className="min-h-10 min-w-0 flex-1 select-all break-all font-mono text-[1.375rem] leading-snug tracking-[0.02em] text-slate-950 dark:text-white sm:text-[1.625rem]"
+            className="min-h-10 min-w-0 flex-1 select-all break-all font-mono text-[1.375rem] leading-snug tracking-[0.02em] text-fg sm:text-[1.625rem]"
           >
-            {!displayed ? <span className="text-base text-slate-500">—</span> : visible ? format === 'plain' ? <Characters value={displayed} /> : displayed : <span aria-label={g.hidden}>{'•'.repeat(Math.min(displayed.length, 40))}</span>}
+            {!displayed ? <span className="text-base text-subtle">—</span> : visible ? format === 'plain' ? <Characters value={displayed} /> : displayed : <span aria-label={g.hidden}>{'•'.repeat(Math.min(displayed.length, 40))}</span>}
           </output>
           <div className="flex shrink-0 items-center gap-1.5">
             <Button variant="secondary" onClick={() => setVisible((v) => !v)} aria-label={visible ? t.common.hide : t.common.show} title={`${visible ? t.common.hide : t.common.show} (H)`} className="w-10 px-0!">
@@ -223,20 +250,20 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
           </div>
         </div>
 
-        {/* 3. Measurements, kept to one line of text */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-b-xl border-t border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/30 px-5 py-3 text-[13px] text-slate-600 dark:text-zinc-400 sm:px-6">
+        {/* Measurements strip */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface-muted/60 px-5 py-3 text-[13px] text-muted sm:px-6">
           <span className="flex items-center gap-2.5">
             <span className="flex gap-1" aria-hidden>
               {[1, 2, 3, 4].map((i) => (
-                <span key={i} className={`h-1.5 w-6 rounded-full transition-colors ${password && i <= strength.filled ? strength.bar : 'bg-slate-200 dark:bg-zinc-700'}`} />
+                <span key={i} className={`h-1.5 w-6 rounded-full transition-colors ${password && i <= strength.filled ? strength.bar : 'bg-line-strong'}`} />
               ))}
             </span>
             <span className={`font-medium ${password ? strength.text : ''}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</span>
           </span>
           <span title={g.entropyTitle}>
-            <span className="tabular-nums text-slate-900 dark:text-zinc-100">{analysis.entropyBits}</span> {g.entropy}
+            <span className="tabular-nums font-medium text-fg">{analysis.entropyBits}</span> {g.entropy}
           </span>
-          <span><span className="tabular-nums text-slate-900 dark:text-zinc-100">{Array.from(displayed).length}</span> {g.characters} · {byteLength} {t.common.bytes}</span>
+          <span><span className="tabular-nums font-medium text-fg">{Array.from(displayed).length}</span> {g.characters} · {byteLength} {t.common.bytes}</span>
           {mode === 'passphrase' && <span>{g.wordList(passphraseOptions.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length)}</span>}
           <span className="ml-auto hidden items-center gap-3 lg:flex" aria-hidden>
             <span className="flex items-center gap-1.5"><Kbd>R</Kbd> {g.keys.r}</span>
@@ -246,7 +273,7 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
         </div>
 
         {error && (
-          <div className="px-5 pb-5 sm:px-6">
+          <div className="border-t border-line bg-surface p-4 sm:px-6">
             <Notice tone="error">{error}</Notice>
           </div>
         )}
@@ -259,15 +286,23 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
             <LengthControl label={g.length} unit={g.unitChars} value={randomOptions.length} min={4} max={128} presets={[12, 16, 20, 32, 64]} onChange={(length) => random({ length })} />
             <Group title={g.charGroup}>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Checkbox label={g.upper} hint="A–Z" checked={randomOptions.uppercase} onChange={(uppercase) => random({ uppercase })} />
-                <Checkbox label={g.lower} hint="a–z" checked={randomOptions.lowercase} onChange={(lowercase) => random({ lowercase })} />
-                <Checkbox label={g.digits} hint="0–9" checked={randomOptions.numbers} onChange={(numbers) => random({ numbers })} />
-                <Checkbox label={g.symbols} hint="!@#$%^&*…" checked={randomOptions.symbols} onChange={(symbols) => random({ symbols })} />
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.upper} hint="A–Z" checked={randomOptions.uppercase} onChange={(uppercase) => random({ uppercase })} />
+                </div>
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.lower} hint="a–z" checked={randomOptions.lowercase} onChange={(lowercase) => random({ lowercase })} />
+                </div>
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.digits} hint="0–9" checked={randomOptions.numbers} onChange={(numbers) => random({ numbers })} />
+                </div>
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.symbols} hint="!@#$%^&*…" checked={randomOptions.symbols} onChange={(symbols) => random({ symbols })} />
+                </div>
               </div>
             </Group>
-            <details className="group border-t border-slate-200 dark:border-zinc-800 pt-4">
-              <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-zinc-200 [&::-webkit-details-marker]:hidden">
-                <ChevronRight className="size-4 text-slate-500 transition-transform group-open:rotate-90" aria-hidden />
+            <details className="group border-t border-line pt-4">
+              <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 text-sm font-medium text-fg [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="size-4 text-muted transition-transform group-open:rotate-90" aria-hidden />
                 {g.advanced}
               </summary>
               <div className="mt-4 grid gap-5 lg:grid-cols-2">
@@ -301,14 +336,30 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
           <div className="space-y-6">
             <LengthControl label={g.wordCount} unit={g.unitWords} value={passphraseOptions.wordCount} min={3} max={10} presets={[4, 5, 6, 8]} onChange={(wordCount) => passphrase({ wordCount })} />
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label={g.wordListLabel} htmlFor="wordlist">
+              <Field
+                label={g.wordListLabel}
+                htmlFor="wordlist"
+                hint={
+                  <>
+                    {g.wordListSource}{' '}
+                    <a
+                      href={WORDLIST_META[passphraseOptions.language].sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-primary-soft-fg underline underline-offset-2"
+                    >
+                      {WORDLIST_META[passphraseOptions.language].name} ({WORDLIST_META[passphraseOptions.language].license})
+                    </a>
+                  </>
+                }
+              >
                 <Select id="wordlist" value={passphraseOptions.language} onChange={(e) => passphrase({ language: e.target.value as 'tr' | 'en' })}>
                   <option value="tr">{g.turkishList(TURKISH_WORDS.length)}</option>
                   <option value="en">{g.englishList(ENGLISH_WORDS.length)}</option>
                 </Select>
               </Field>
               <div className="space-y-1.5">
-                <span className="block text-sm font-medium text-slate-800 dark:text-zinc-200">{g.separator}</span>
+                <span className="block text-sm font-medium text-fg">{g.separator}</span>
                 <Segmented
                   label={g.separator}
                   value={passphraseOptions.separator}
@@ -324,9 +375,15 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
             </div>
             <Group title={g.extras}>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Checkbox label={g.capitalize} checked={passphraseOptions.capitalize} onChange={(capitalize) => passphrase({ capitalize })} />
-                <Checkbox label={g.addNumber} hint="100–999" checked={passphraseOptions.addNumber} onChange={(addNumber) => passphrase({ addNumber })} />
-                <Checkbox label={g.addSymbol} hint="!@#$%&*" checked={passphraseOptions.addSymbol} onChange={(addSymbol) => passphrase({ addSymbol })} />
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.capitalize} checked={passphraseOptions.capitalize} onChange={(capitalize) => passphrase({ capitalize })} />
+                </div>
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.addNumber} hint="100–999" checked={passphraseOptions.addNumber} onChange={(addNumber) => passphrase({ addNumber })} />
+                </div>
+                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                  <Checkbox label={g.addSymbol} hint="!@#$%&*" checked={passphraseOptions.addSymbol} onChange={(addSymbol) => passphrase({ addSymbol })} />
+                </div>
               </div>
             </Group>
           </div>
@@ -347,30 +404,30 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200 dark:border-zinc-800 pt-4">
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4">
           <div className="flex items-center gap-2">
-            <label htmlFor="output-format" className="text-sm text-slate-700 dark:text-zinc-300">{g.outputFormat}</label>
+            <label htmlFor="output-format" className="text-sm text-muted">{g.outputFormat}</label>
             <Select id="output-format" value={format} onChange={(e) => setFormat(e.target.value as OutputFormat)} className="w-auto!">
               {(Object.keys(g.formats) as OutputFormat[]).map((value) => (
                 <option key={value} value={value}>{g.formats[value]}</option>
               ))}
             </Select>
           </div>
-          <Link href={href('/toplu-parola')} className="text-sm text-blue-700 dark:text-blue-400 hover:underline underline-offset-4">
+          <Link href={href('/toplu-parola')} className="text-sm font-medium text-primary-soft-fg hover:underline underline-offset-4">
             {g.bulkLink}
           </Link>
         </div>
       </section>
 
       <details className={`group ${panelClass} px-5 py-3.5 sm:px-6`}>
-        <summary className="flex cursor-pointer select-none list-none items-center justify-between text-sm font-medium text-slate-800 dark:text-zinc-200 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer select-none list-none items-center justify-between text-sm font-medium text-fg [&::-webkit-details-marker]:hidden">
           {g.codeTitle}
-          <ChevronDown className="size-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+          <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="mt-3 space-y-3 pb-1">
+        <div className="mt-3.5 space-y-3 pb-1">
           <Segmented size="sm" label={g.codeLanguage} value={snippetLanguage} options={SNIPPET_LANGUAGES} onChange={setSnippetLanguage} />
           <OutputBlock label={g.code} value={password ? buildSnippet(snippetLanguage, password, lang) : ''} rows={3} />
-          <p className="text-[13px] text-slate-600 dark:text-zinc-400">{g.codeNote}</p>
+          <p className="text-[13px] text-muted">{g.codeNote}</p>
         </div>
       </details>
     </div>

@@ -1,9 +1,9 @@
 import {
-PassphraseOptions,
-PinOptions,
-RandomPasswordOptions,
+  PassphraseOptions,
+  PinOptions,
+  RandomPasswordOptions,
 } from '@/types/password';
-import { ENGLISH_WORDS,TURKISH_WORDS } from './wordlists';
+import { ENGLISH_WORDS, TURKISH_WORDS } from './wordlists';
 
 export const LOWERCASE_CHARS = 'abcdefghijklmnopqrstuvwxyz';
 export const UPPERCASE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -118,16 +118,17 @@ export function generateRandomPassword(options: RandomPasswordOptions): string {
 }
 
 /**
- * Generate a memorable passphrase using curated wordlists.
+ * Generate a memorable passphrase using independent uniform word selection (with replacement)
+ * from the curated wordlists via Web Crypto rejection sampling (zero modulo bias).
  */
 export function generatePassphrase(options: PassphraseOptions): string {
   const wordlist = options.language === 'en' ? ENGLISH_WORDS : TURKISH_WORDS;
   const count = options.wordCount;
-  if(!Number.isInteger(count)||count<3||count>10)throw new Error('Kelime sayısı 3–10 olmalı.');
+  if (!Number.isInteger(count) || count < 3 || count > 10) throw new Error('Kelime sayısı 3–10 olmalı.');
+  if (wordlist.length < 1) throw new Error('Kelime listesi boş.');
   const chosenWords: string[] = [];
-  const sampled = secureShuffle([...new Set(wordlist)]).slice(0, count);
   for (let i = 0; i < count; i++) {
-    let word = sampled[i];
+    let word = wordlist[getSecureRandomInt(wordlist.length)];
     if (options.capitalize) {
       // Locale-aware so Turkish words get a dotted capital İ (izci → İzci, not Izci).
       word = word.charAt(0).toLocaleUpperCase(options.language) + word.slice(1);
@@ -156,7 +157,7 @@ export function generatePassphrase(options: PassphraseOptions): string {
  */
 export function generatePin(options: PinOptions): string {
   const length = options.length;
-  if(!Number.isInteger(length)||length<4||length>32)throw new Error('PIN uzunluğu 4–32 olmalı.');
+  if (!Number.isInteger(length) || length < 4 || length > 32) throw new Error('PIN uzunluğu 4–32 olmalı.');
   const excluded = new Set(options.excludedDigits.split(''));
   const digits = '0123456789'.split('').filter((d) => !excluded.has(d));
 

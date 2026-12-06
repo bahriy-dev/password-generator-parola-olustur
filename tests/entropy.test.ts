@@ -16,3 +16,9 @@ test('random entropy stays finite for large custom charsets',()=>{
  assert.ok(Math.abs(entropyBits-Math.round(128*Math.log2(300)*10)/10)<0.15,String(entropyBits));
  assert.equal(strengthLevel,'very_strong');
 });
+test('Turkish letters are classified as letters rather than symbols',()=>{
+ const res=analyzePassword('şğüİÇÖ','random');
+ assert.equal(res.lowercaseCount,3);
+ assert.equal(res.uppercaseCount,3);
+ assert.equal(res.symbolsCount,0);
+});

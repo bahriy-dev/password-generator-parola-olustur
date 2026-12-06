@@ -1,31 +1,31 @@
 import {
-GenerationMode,
-PassphraseOptions,
-PasswordAnalysis,
-PinOptions,
-RandomPasswordOptions,
-StrengthLevel,
+  GenerationMode,
+  PassphraseOptions,
+  PasswordAnalysis,
+  PinOptions,
+  RandomPasswordOptions,
+  StrengthLevel,
 } from '@/types/password';
 import {
-LOWERCASE_CHARS,
-NUMBER_CHARS,
-SIMILAR_CHARS,
-SYMBOL_CHARS,
-UPPERCASE_CHARS,
+  LOWERCASE_CHARS,
+  NUMBER_CHARS,
+  SIMILAR_CHARS,
+  SYMBOL_CHARS,
+  UPPERCASE_CHARS,
 } from './crypto';
-import { ENGLISH_WORDS,TURKISH_WORDS } from './wordlists';
+import { ENGLISH_WORDS, TURKISH_WORDS } from './wordlists';
 
 /**
  * Calculate the theoretical available character pool size based on active options.
  */
 export function getActivePoolSize(options: RandomPasswordOptions): number {
   if (options.customCharset.trim().length > 0) {
-    let custom = options.customCharset.trim();
+    let custom = Array.from(options.customCharset.trim());
     if (options.excludedChars.length > 0) {
-      const exSet = new Set(options.excludedChars.split(''));
-      custom = custom.split('').filter((c) => !exSet.has(c)).join('');
+      const exSet = new Set(Array.from(options.excludedChars));
+      custom = custom.filter((c) => !exSet.has(c));
     }
-    return new Set(custom.split('')).size || 1;
+    return new Set(custom).size || 1;
   }
 
   let chars = '';
@@ -34,17 +34,18 @@ export function getActivePoolSize(options: RandomPasswordOptions): number {
   if (options.numbers) chars += NUMBER_CHARS;
   if (options.symbols) chars += SYMBOL_CHARS;
 
+  let charList = Array.from(chars);
   if (options.excludeSimilar) {
-    const simSet = new Set(SIMILAR_CHARS.split(''));
-    chars = chars.split('').filter((c) => !simSet.has(c)).join('');
+    const simSet = new Set(Array.from(SIMILAR_CHARS));
+    charList = charList.filter((c) => !simSet.has(c));
   }
 
   if (options.excludedChars.length > 0) {
-    const exSet = new Set(options.excludedChars.split(''));
-    chars = chars.split('').filter((c) => !exSet.has(c)).join('');
+    const exSet = new Set(Array.from(options.excludedChars));
+    charList = charList.filter((c) => !exSet.has(c));
   }
 
-  return new Set(chars.split('')).size || 1;
+  return new Set(charList).size || 1;
 }
 
 /**
@@ -96,7 +97,8 @@ export function analyzePassword(
     pinOptions?: PinOptions;
   }
 ): PasswordAnalysis {
-  const length = password.length;
+  const chars = Array.from(password);
+  const length = chars.length;
   if (length === 0) {
     return {
       password: '',
@@ -126,16 +128,16 @@ export function analyzePassword(
   const charCounts = new Map<string, number>();
   let consecutiveDuplicates = 0;
 
-  for (let i = 0; i < password.length; i++) {
-    const char = password[i];
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i];
     charCounts.set(char, (charCounts.get(char) || 0) + 1);
 
-    if (i > 0 && char === password[i - 1]) {
+    if (i > 0 && char === chars[i - 1]) {
       consecutiveDuplicates++;
     }
 
-    if (/[a-z]/.test(char)) lowercaseCount++;
-    else if (/[A-Z]/.test(char)) uppercaseCount++;
+    if (/\p{Ll}/u.test(char)) lowercaseCount++;
+    else if (/\p{Lu}/u.test(char)) uppercaseCount++;
     else if (/[0-9]/.test(char)) numbersCount++;
     else symbolsCount++;
   }
@@ -151,31 +153,31 @@ export function analyzePassword(
 
   if (mode === 'random') {
     poolSize = options?.randomOptions ? getActivePoolSize(options.randomOptions) : 94;
-    const o=options?.randomOptions;
-    const excluded=new Set([...(o?.excludedChars || ''),...(o?.excludeSimilar?SIMILAR_CHARS:'')]);
-    const categories=[o?.lowercase?LOWERCASE_CHARS:'',o?.uppercase?UPPERCASE_CHARS:'',o?.numbers?NUMBER_CHARS:'',o?.symbols?SYMBOL_CHARS:''].map(c=>[...c].filter(x=>!excluded.has(x)).length).filter(Boolean);
-    const countFor=(n:number)=>n<=0?0n:BigInt(n)*(BigInt(o?.noAdjacentDuplicates?Math.max(0,n-1):n)**BigInt(length-1));
-    let count=countFor(poolSize);
-    if(o?.requireEachCategory && !o.customCharset.trim()) {
-      count=0n;
-      for(let mask=0;mask<2**categories.length;mask++) {
-        let omitted=0, bits=0;
-        categories.forEach((n,i)=>{if(mask&(1<<i)){omitted+=n;bits++;}});
-        count+=(bits%2?-1n:1n)*countFor(poolSize-omitted);
+    const o = options?.randomOptions;
+    const excluded = new Set([...(o?.excludedChars || ''), ...(o?.excludeSimilar ? SIMILAR_CHARS : '')]);
+    const categories = [o?.lowercase ? LOWERCASE_CHARS : '', o?.uppercase ? UPPERCASE_CHARS : '', o?.numbers ? NUMBER_CHARS : '', o?.symbols ? SYMBOL_CHARS : ''].map(c => [...c].filter(x => !excluded.has(x)).length).filter(Boolean);
+    const countFor = (n: number) => n <= 0 ? 0n : BigInt(n) * (BigInt(o?.noAdjacentDuplicates ? Math.max(0, n - 1) : n) ** BigInt(length - 1));
+    let count = countFor(poolSize);
+    if (o?.requireEachCategory && !o.customCharset.trim()) {
+      count = 0n;
+      for (let mask = 0; mask < 2 ** categories.length; mask++) {
+        let omitted = 0, bits = 0;
+        categories.forEach((n, i) => { if (mask & (1 << i)) { omitted += n; bits++; } });
+        count += (bits % 2 ? -1n : 1n) * countFor(poolSize - omitted);
       }
     }
-    entropyBits=log2BigInt(count);
-    searchSpaceBase2=Math.round(entropyBits);
-    searchSpaceText=`2^${entropyBits.toFixed(1)}`;
+    entropyBits = log2BigInt(count);
+    searchSpaceBase2 = Math.round(entropyBits);
+    searchSpaceText = `2^${entropyBits.toFixed(1)}`;
   } else if (mode === 'passphrase') {
     const wordlistSize =
       options?.passphraseOptions?.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length;
     const wordCount = options?.passphraseOptions?.wordCount || 5;
 
-    // Base entropy from word choice: W * log2(wordlist_size)
-    let baseEntropy = Array.from({length:wordCount},(_,i)=>Math.log2(wordlistSize-i)).reduce((a,b)=>a+b,0);
+    // Independent uniform selection with replacement: W * log2(wordlist_size) bits.
+    let baseEntropy = wordCount * Math.log2(wordlistSize);
 
-    // Extra randomness if capitalization or numbers or symbols applied
+    // Extra randomness if numbers or symbols are appended (capitalization adds 0 bits).
     if (options?.passphraseOptions?.addNumber) {
       baseEntropy += Math.log2(900); // 3-digit number (100-999) ~ 9.8 bits
     }
@@ -188,27 +190,27 @@ export function analyzePassword(
     searchSpaceBase2 = Math.round(entropyBits);
     searchSpaceText = formatSearchSpace(wordlistSize, wordCount);
   } else if (mode === 'pin') {
-    const o=options?.pinOptions;
-    const excluded=new Set(o?.excludedDigits || '');
-    const digits=Array.from({length:10},(_,i)=>i).filter(i=>!excluded.has(String(i)));
-    poolSize=digits.length;
-    const cache=new Map<string,bigint>();
-    const count=(remaining:number,previous:number,before:number,mask:number):bigint=>{
-      if(!remaining)return 1n;
-      const key=`${remaining},${previous},${before},${mask}`;
-      const cached=cache.get(key);if(cached!==undefined)return cached;
-      let total=0n;
-      for(const d of digits) {
-        if(o && !o.allowRepeat && (mask&(1<<d)))continue;
-        if(o && !o.allowSequential && before>=0 && ((previous===before+1&&d===previous+1)||(previous===before-1&&d===previous-1)))continue;
-        total+=count(remaining-1,d,previous,o && !o.allowRepeat?mask|(1<<d):0);
+    const o = options?.pinOptions;
+    const excluded = new Set(o?.excludedDigits || '');
+    const digits = Array.from({ length: 10 }, (_, i) => i).filter(i => !excluded.has(String(i)));
+    poolSize = digits.length;
+    const cache = new Map<string, bigint>();
+    const count = (remaining: number, previous: number, before: number, mask: number): bigint => {
+      if (!remaining) return 1n;
+      const key = `${remaining},${previous},${before},${mask}`;
+      const cached = cache.get(key); if (cached !== undefined) return cached;
+      let total = 0n;
+      for (const d of digits) {
+        if (o && !o.allowRepeat && (mask & (1 << d))) continue;
+        if (o && !o.allowSequential && before >= 0 && ((previous === before + 1 && d === previous + 1) || (previous === before - 1 && d === previous - 1))) continue;
+        total += count(remaining - 1, d, previous, o && !o.allowRepeat ? mask | (1 << d) : 0);
       }
-      cache.set(key,total);return total;
+      cache.set(key, total); return total;
     };
-    const combinations=count(length,-1,-1,0);
-    entropyBits=log2BigInt(combinations);
-    searchSpaceBase2=Math.round(entropyBits);
-    searchSpaceText=`2^${entropyBits.toFixed(1)}`;
+    const combinations = count(length, -1, -1, 0);
+    entropyBits = log2BigInt(combinations);
+    searchSpaceBase2 = Math.round(entropyBits);
+    searchSpaceText = `2^${entropyBits.toFixed(1)}`;
   }
 
   // Round entropy to 1 decimal place
