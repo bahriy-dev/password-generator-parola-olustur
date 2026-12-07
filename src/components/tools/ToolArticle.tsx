@@ -32,7 +32,7 @@ export function Collapsible({ title, children, headingLevel = 'h2' }: { title: s
   );
 }
 
-export const cardList = 'divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none';
+export const cardList = 'vault-card divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface';
 const groupTitle = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-subtle';
 
 const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
@@ -77,7 +77,7 @@ function BlockView({ block, lang }: { block: Block; lang: Locale }) {
     return (
       <figure className="space-y-1.5">
         <div className="group/code relative">
-          <pre tabIndex={0} className="overflow-x-auto rounded-xl border border-line bg-slate-950 px-4 py-3 pr-24 font-mono text-[13px] leading-relaxed text-slate-100 dark:bg-black/40"><code>{block.code}</code></pre>
+          <pre tabIndex={0} className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-[#07090e] px-4 py-3.5 pr-24 font-mono text-[13px] leading-relaxed text-slate-100 dark:border-line"><code>{block.code}</code></pre>
           <div className="absolute right-2 top-2 opacity-90">
             <CopyButton value={block.code} className="h-7! border-white/10! bg-white/10! text-white! shadow-none! hover:bg-white/20!" />
           </div>

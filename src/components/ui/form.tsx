@@ -8,17 +8,17 @@ import { cloneElement,forwardRef,isValidElement,useEffect,useId,useImperativeHan
 // Shared form vocabulary: every tool composes these so spacing, focus, and typography stay consistent.
 
 const control =
-  'w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-sm text-fg shadow-[0_1px_2px_rgba(15,23,42,0.03)] placeholder:text-subtle transition-[border-color,box-shadow] hover:border-subtle focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 focus-visible:outline-none disabled:opacity-60';
+  'w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-sm text-fg shadow-[inset_0_1px_2px_rgba(11,15,25,0.03)] placeholder:text-subtle transition-[border-color,box-shadow,background-color] hover:border-subtle focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 focus-visible:outline-none disabled:opacity-60';
 
 export const controlClass = control;
 
 /** Selected state for toggle chips (presets, filters). */
-export const selectedClass = 'border-primary/35 bg-primary-soft text-primary-soft-fg font-medium';
+export const selectedClass = 'border-primary/40 bg-primary-soft text-primary-soft-fg font-medium shadow-[0_1px_2px_rgba(67,56,202,0.08)]';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-fg shadow-[0_1px_2px_rgba(37,99,235,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-primary-hover',
-  secondary: 'border border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-subtle hover:bg-surface-muted',
+  primary: 'bg-gradient-to-b from-primary to-primary-hover text-primary-fg shadow-[0_1px_2px_rgba(67,56,202,0.34),inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110',
+  secondary: 'border border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(11,15,25,0.05)] hover:border-subtle hover:bg-surface-muted/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
   ghost: 'text-muted hover:bg-surface-muted hover:text-fg',
 };
 
@@ -95,7 +95,7 @@ export function Checkbox({ label, hint, checked, onChange, disabled }: { label: 
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-5 shrink-0 rounded border-line-strong accent-blue-600 cursor-pointer sm:size-4"
+        className="mt-0.5 size-5 shrink-0 rounded border-line-strong accent-indigo-600 dark:accent-indigo-500 cursor-pointer sm:size-4"
       />
       <label htmlFor={id} className="cursor-pointer select-none text-sm leading-snug text-fg">
         {label}
@@ -128,7 +128,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
   const values = options.map((o) => o.value);
   const focusable = values.includes(value) ? value : values[0];
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-0.5 rounded-xl border border-line bg-surface-muted p-1">
+    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-line bg-surface-muted/90 p-1">
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -139,9 +139,9 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
             aria-checked={active}
             tabIndex={option.value === focusable ? 0 : -1}
             onClick={() => onChange(option.value)}
-            className={`whitespace-nowrap rounded-lg font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-2.5 py-1 text-[13px]' : 'px-3.5 py-1.5 text-sm'} ${
+            className={`whitespace-nowrap rounded-xl font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-1.5 text-sm'} ${
               active
-                ? 'bg-surface text-fg shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
+                ? 'bg-surface text-fg shadow-[0_1px_3px_rgba(11,15,25,0.08)] dark:bg-surface dark:ring-1 dark:ring-white/10'
                 : 'text-muted hover:text-fg'
             }`}
           >
@@ -249,7 +249,7 @@ export function Kbd({ children }: { children: ReactNode }) {
 export function PageHeader({ title, description, meta }: { title: ReactNode; description?: ReactNode; meta?: ReactNode }) {
   return (
     <header className="space-y-2.5">
-      <h1 className="text-2xl font-semibold tracking-[-0.025em] text-fg sm:text-[1.875rem] sm:leading-tight">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-fg sm:text-[2rem] sm:leading-[1.15]">{title}</h1>
       {description && <p className="max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p>}
       {meta && <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px] text-muted">{meta}</div>}
     </header>
@@ -259,7 +259,7 @@ export function PageHeader({ title, description, meta }: { title: ReactNode; des
 /** Small neutral label, e.g. the standard a tool implements. */
 export function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-lg border border-line bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+    <span className="inline-flex items-center rounded-full border border-line bg-surface-muted/85 px-3 py-1 font-mono text-xs font-medium text-muted">
       {children}
     </span>
   );
@@ -267,7 +267,7 @@ export function Badge({ children }: { children: ReactNode }) {
 
 /** Raised surface for a tool or settings group. */
 export const panelClass =
-  'rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03),0_4px_16px_-4px_rgba(15,23,42,0.05)] dark:shadow-none';
+  'vault-card rounded-3xl border border-line bg-surface';
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={`${panelClass} ${className}`}>{children}</section>;

@@ -50,7 +50,7 @@ function Characters({ value }: { value: string }) {
   return (
     <>
       {Array.from(value).map((char, index) => (
-        <span key={index} className={/[0-9]/.test(char) ? 'text-blue-700 dark:text-blue-300' : /\p{L}/u.test(char) ? undefined : 'text-amber-700 dark:text-amber-300'}>
+        <span key={index} className={/[0-9]/.test(char) ? 'text-indigo-700 dark:text-indigo-300' : /\p{L}/u.test(char) ? undefined : 'text-amber-700 dark:text-amber-300'}>
           {char}
         </span>
       ))}
@@ -84,7 +84,7 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
                 onChange(preset);
               }}
               aria-pressed={value === preset}
-              className={`h-9 min-w-9 rounded-lg border px-2 text-[13px] tabular-nums cursor-pointer transition-colors sm:h-7 sm:min-w-8 ${value === preset ? selectedClass : 'border-transparent text-muted hover:bg-surface-muted hover:text-fg'}`}
+              className={`h-9 min-w-9 rounded-xl border px-2.5 text-[13px] tabular-nums cursor-pointer transition-all sm:h-7.5 sm:min-w-8 ${value === preset ? selectedClass : 'border-transparent text-muted hover:bg-surface-muted hover:text-fg'}`}
             >
               {preset}
             </button>
@@ -104,7 +104,7 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
             }}
             onBlur={commit}
             onKeyDown={(e) => e.key === 'Enter' && commit()}
-            className="h-9! ml-1 w-16 rounded-lg! px-2! text-right tabular-nums sm:h-7!"
+            className="h-9! ml-1 w-16! rounded-lg! px-2! text-right tabular-nums sm:h-7.5!"
             aria-describedby={unitId}
           />
           <span id={unitId} className="text-[13px] text-muted">{unit}</span>
@@ -240,54 +240,57 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
   const byteLength = new TextEncoder().encode(displayed).length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="mx-auto max-w-4xl space-y-7">
+      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         {heading}
         <div className="shrink-0">
           <Segmented label={g.modeLabel} value={mode} options={MODE_VALUES.map((value) => ({ value, label: g.modes[value] }))} onChange={setMode} />
         </div>
       </div>
 
-      {/* 1. Result */}
+      {/* 1. Vault Output Stage */}
       <section aria-label={g.output} className={`${panelClass} overflow-hidden`}>
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-          <output
-            aria-live="polite"
-            aria-label={g.outputLabel}
-            className="min-h-10 min-w-0 flex-1 select-all break-all font-mono text-[1.375rem] leading-snug tracking-[0.02em] text-fg sm:text-[1.625rem]"
-          >
-            {!displayed ? <span className="text-base text-subtle">—</span> : visible ? format === 'plain' ? <Characters value={displayed} /> : displayed : <span aria-label={g.hidden}>{'•'.repeat(Math.min(displayed.length, 40))}</span>}
-          </output>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Button variant="secondary" onClick={() => setVisible((v) => !v)} aria-label={visible ? t.common.hide : t.common.show} title={`${visible ? t.common.hide : t.common.show} (H)`} className="w-10 px-0!">
-              {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </Button>
-            <Button variant="secondary" onClick={regenerate} title={g.regenerateTitle}>
-              <RotateCw className="size-4" aria-hidden />
-              <span>{g.regenerate}</span>
-            </Button>
-            <Button variant="primary" onClick={copy} disabled={!displayed} title={g.copyTitle}>
-              {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-              <span aria-live="polite">{copied ? t.common.copied : t.common.copy}</span>
-            </Button>
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-primary/70 to-transparent" aria-hidden />
+        <div className="p-4 sm:p-6">
+          <div className="flex flex-col gap-4 rounded-2xl border border-line/90 bg-bg/80 p-4 sm:flex-row sm:items-center sm:px-5 sm:py-4.5 dark:bg-black/35">
+            <output
+              aria-live="polite"
+              aria-label={g.outputLabel}
+              className="min-h-10 min-w-0 flex-1 select-all break-all font-mono text-[1.375rem] font-medium leading-snug tracking-[0.025em] text-fg sm:text-[1.75rem]"
+            >
+              {!displayed ? <span className="text-base text-subtle">—</span> : visible ? format === 'plain' ? <Characters value={displayed} /> : displayed : <span aria-label={g.hidden}>{'•'.repeat(Math.min(displayed.length, 40))}</span>}
+            </output>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button variant="secondary" onClick={() => setVisible((v) => !v)} aria-label={visible ? t.common.hide : t.common.show} title={`${visible ? t.common.hide : t.common.show} (H)`} className="w-10 px-0!">
+                {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </Button>
+              <Button variant="secondary" onClick={regenerate} title={g.regenerateTitle} className="group/regen">
+                <RotateCw className="size-4 transition-transform duration-300 group-active/regen:rotate-90" aria-hidden />
+                <span>{g.regenerate}</span>
+              </Button>
+              <Button variant="primary" onClick={copy} disabled={!displayed} title={g.copyTitle}>
+                {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+                <span aria-live="polite">{copied ? t.common.copied : t.common.copy}</span>
+              </Button>
+            </div>
           </div>
         </div>
 
-        {/* Measurements strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface-muted/60 px-5 py-3 text-[13px] text-muted sm:px-6">
+        {/* Telemetry Strip */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line bg-surface-muted/55 px-5 py-3 text-[13px] text-muted sm:px-6">
           <span className="flex items-center gap-2.5">
             <span className="flex gap-1" aria-hidden>
               {[1, 2, 3, 4].map((i) => (
                 <span key={i} className={`h-1.5 w-6 rounded-full transition-colors ${password && i <= strength.filled ? strength.bar : 'bg-line-strong'}`} />
               ))}
             </span>
-            <span className={`font-medium ${password ? strength.text : ''}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</span>
+            <span className={`font-semibold ${password ? strength.text : ''}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</span>
           </span>
-          <span title={g.entropyTitle}>
-            <span className="tabular-nums font-medium text-fg">{analysis.entropyBits}</span> {g.entropy}
+          <span title={g.entropyTitle} className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs">
+            <span className="tabular-nums font-semibold text-fg">{analysis.entropyBits}</span> {g.entropy}
           </span>
           <span><span className="tabular-nums font-medium text-fg">{Array.from(displayed).length}</span> {g.characters} · {byteLength} {t.common.bytes}</span>
-          {mode === 'passphrase' && <span>{g.wordList(passphraseOptions.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length)}</span>}
+          {mode === 'passphrase' && <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs">{g.wordList(passphraseOptions.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length)}</span>}
           <span className="ml-auto hidden items-center gap-3 lg:flex" aria-hidden>
             <span className="flex items-center gap-1.5"><Kbd>R</Kbd> {g.keys.r}</span>
             <span className="flex items-center gap-1.5"><Kbd>C</Kbd> {g.keys.c}</span>
@@ -302,23 +305,23 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
         )}
       </section>
 
-      {/* 2. Settings */}
-      <section aria-label={g.settings} className={`${panelClass} p-5 sm:p-6`}>
+      {/* 2. Configuration Deck */}
+      <section aria-label={g.settings} className={`${panelClass} p-5 sm:p-7`}>
         {mode === 'random' && (
           <div className="space-y-6">
             <LengthControl label={g.length} unit={g.unitChars} value={randomOptions.length} min={4} max={128} presets={[12, 16, 20, 32, 64]} onChange={(length) => random({ length })} />
             <Group title={g.charGroup}>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${randomOptions.uppercase ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.upper} hint="A–Z" checked={randomOptions.uppercase} onChange={(uppercase) => random({ uppercase })} />
                 </div>
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${randomOptions.lowercase ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.lower} hint="a–z" checked={randomOptions.lowercase} onChange={(lowercase) => random({ lowercase })} />
                 </div>
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${randomOptions.numbers ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.digits} hint="0–9" checked={randomOptions.numbers} onChange={(numbers) => random({ numbers })} />
                 </div>
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${randomOptions.symbols ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.symbols} hint="!@#$%^&*…" checked={randomOptions.symbols} onChange={(symbols) => random({ symbols })} />
                 </div>
               </div>
@@ -398,13 +401,13 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
             </div>
             <Group title={g.extras}>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${passphraseOptions.capitalize ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.capitalize} checked={passphraseOptions.capitalize} onChange={(capitalize) => passphrase({ capitalize })} />
                 </div>
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${passphraseOptions.addNumber ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.addNumber} hint="100–999" checked={passphraseOptions.addNumber} onChange={(addNumber) => passphrase({ addNumber })} />
                 </div>
-                <div className="rounded-xl border border-line bg-surface-muted/40 px-3.5 py-2.5">
+                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${passphraseOptions.addSymbol ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
                   <Checkbox label={g.addSymbol} hint="!@#$%&*" checked={passphraseOptions.addSymbol} onChange={(addSymbol) => passphrase({ addSymbol })} />
                 </div>
               </div>

@@ -28,21 +28,21 @@ export default async function HashHubPage({ params }: LangParams) {
         ]}
       />
       <PageHeader title={page.heading} description={page.lead} />
-      <Panel className="p-5 sm:p-6">
+      <Panel className="p-5 sm:p-7">
         <MasterHashTool />
       </Panel>
       <section aria-labelledby="algorithms" className="space-y-4">
-        <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.algorithms}</h2>
-        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.02em] text-fg">{t.hashPage.algorithms}</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
           {HASH_CATEGORIES.filter((c) => c.count > 0).map((category) => (
-            <div key={category.key} className="space-y-2">
-              <h3 className="text-sm font-medium">
-                <Link href={localizePath(`/hash/kategori/${category.slug}`, lang)} className="text-fg hover:underline underline-offset-4">{hashCategoryName(category.key, lang)}</Link>
+            <div key={category.key} className="vault-card space-y-3 rounded-3xl border border-line bg-surface p-5">
+              <h3 className="text-sm font-semibold">
+                <Link href={localizePath(`/hash/kategori/${category.slug}`, lang)} className="text-fg hover:text-primary-soft-fg hover:underline underline-offset-4">{hashCategoryName(category.key, lang)}</Link>
               </h3>
               <ul className="flex flex-wrap gap-1.5">
                 {HASH_ALGORITHMS.filter((a) => a.category === category.key).map((a) => (
                   <li key={a.slug}>
-                    <Link href={localizePath(`/hash/${a.slug}`, lang)} className="inline-flex rounded-lg border border-line bg-surface px-2.5 py-1 text-[13px] text-muted transition-colors hover:border-primary/40 hover:text-primary-soft-fg">
+                    <Link href={localizePath(`/hash/${a.slug}`, lang)} className="inline-flex rounded-full border border-line bg-surface-muted/70 px-3 py-1 text-[13px] text-muted transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary-soft-fg">
                       {a.name}
                     </Link>
                   </li>

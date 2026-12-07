@@ -17,7 +17,7 @@ import { openReportDialog, ReportDialog } from './ReportDialog';
 import { SiteFooter } from './SiteFooter';
 
 const iconButton =
-  'size-9 items-center justify-center rounded-xl text-muted hover:bg-surface-muted hover:text-fg transition-colors cursor-pointer';
+  'size-9 items-center justify-center rounded-full border border-transparent text-muted hover:border-line hover:bg-surface hover:text-fg transition-all cursor-pointer';
 
 const LANGUAGE_NAMES = { tr: 'Türkçe', en: 'English' } as const;
 
@@ -26,7 +26,7 @@ function LanguageSwitch() {
   const { lang, t } = useLocale();
   const { path } = parsePublicPath(usePathname());
   return (
-    <nav aria-label={t.shell.language} className="flex items-center rounded-xl border border-line bg-surface p-0.5 text-xs font-medium">
+    <nav aria-label={t.shell.language} className="flex items-center rounded-full border border-line bg-surface/90 p-0.5 text-xs font-medium shadow-[0_1px_2px_rgba(11,15,25,0.03)] dark:shadow-none">
       {LOCALES.map((locale) => (
         <Link
           key={locale}
@@ -34,7 +34,7 @@ function LanguageSwitch() {
           hrefLang={locale}
           lang={locale}
           aria-current={locale === lang ? 'true' : undefined}
-          className={`rounded-lg px-2 py-1 uppercase transition-colors ${locale === lang ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}
+          className={`rounded-full px-2.5 py-1 uppercase transition-all ${locale === lang ? 'bg-fg text-bg shadow-xs' : 'text-muted hover:text-fg'}`}
         >
           {locale}
           {/* The accessible name starts with the visible code (WCAG 2.5.3), then spells out the language. */}
@@ -96,45 +96,48 @@ export function AppShell({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-fg">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
+      <div aria-hidden className="atelier-backdrop pointer-events-none absolute inset-x-0 top-0 z-0 h-[42rem]" />
       {/* While the menu is open the rest of the page is inert, so focus and screen readers stay in the dialog. */}
-      <a href="#icerik" inert={menuOpen} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:shadow">
+      <a href="#icerik" inert={menuOpen} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-xl focus:bg-surface focus:px-3.5 focus:py-2 focus:text-sm focus:shadow-lg">
         {t.shell.skip}
       </a>
 
-      <header inert={menuOpen} className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex h-[var(--header-h)] max-w-site items-center gap-2 px-4 sm:px-6">
+      <header inert={menuOpen} className="sticky top-0 z-40 border-b border-line/80 bg-bg/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-[var(--header-h)] max-w-site items-center gap-3 px-4 sm:px-6">
           <Link href={href('/')} className="shrink-0 rounded-xl" aria-label={t.shell.homeLabel(SITE_NAME)}>
             <BrandLogo />
           </Link>
 
-          <nav aria-label={t.shell.menu} className="ml-auto hidden items-center gap-1 md:flex">
-            {desktopNav.map((item) => {
-              const target = href(item.path);
-              const active = pathname === target || (item.path !== '/' && pathname.startsWith(`${target}/`));
-              return (
-                <Link
-                  key={item.path}
-                  href={target}
-                  aria-current={active ? 'page' : undefined}
-                  className="rounded-xl px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+          <nav aria-label={t.shell.menu} className="ml-auto hidden items-center gap-2 md:flex">
+            <div className="flex items-center gap-0.5 rounded-full border border-line bg-surface/90 p-1 shadow-[0_1px_2px_rgba(11,15,25,0.03)] dark:shadow-none">
+              {desktopNav.map((item) => {
+                const target = href(item.path);
+                const active = pathname === target || (item.path !== '/' && pathname.startsWith(`${target}/`));
+                return (
+                  <Link
+                    key={item.path}
+                    href={target}
+                    aria-current={active ? 'page' : undefined}
+                    className="rounded-full px-3.5 py-1 text-[13px] font-medium text-muted transition-all hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg aria-[current=page]:shadow-[0_1px_2px_rgba(11,15,25,0.06)] dark:aria-[current=page]:shadow-none"
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={openSearch}
-              className="ml-1.5 flex h-9 w-48 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm text-subtle transition-colors hover:border-line-strong hover:text-fg lg:w-56"
+              className="flex h-9 w-48 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface/90 px-3.5 text-[13px] text-subtle shadow-[0_1px_2px_rgba(11,15,25,0.03)] transition-all hover:border-line-strong hover:text-fg lg:w-56 dark:shadow-none"
             >
-              <Search className="size-4 shrink-0" aria-hidden />
+              <Search className="size-3.5 shrink-0" aria-hidden />
               <span className="flex-1 text-left">{t.search.open}</span>
-              <kbd className="rounded-md border border-line bg-surface-muted px-1.5 font-sans text-[11px] text-muted">⌘K</kbd>
+              <kbd className="rounded-md border border-line bg-surface-muted px-1.5 py-0.5 font-sans text-[11px] text-muted">⌘K</kbd>
             </button>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 md:ml-2">
+          <div className="ml-auto flex items-center gap-1.5 md:ml-1">
             <button type="button" onClick={openSearch} aria-label={t.shell.searchTools} className={`${iconButton} inline-flex md:hidden`}>
               <Search className="size-[18px]" />
             </button>
@@ -143,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => openReportDialog()}
               aria-label={t.report.button}
               title={t.report.button}
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-fg sm:inline-flex cursor-pointer"
+              className="hidden h-9 items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 text-xs font-medium text-muted shadow-[0_1px_2px_rgba(11,15,25,0.03)] transition-all hover:border-line-strong hover:bg-surface hover:text-fg sm:inline-flex cursor-pointer dark:shadow-none"
             >
               <Flag className="size-3.5" aria-hidden />
               <span className="hidden lg:inline">{t.report.button}</span>
@@ -168,10 +171,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="icerik" inert={menuOpen} className="w-full flex-1 px-4 py-6 sm:px-6 lg:py-10">
+      <main id="icerik" inert={menuOpen} className="relative z-10 w-full flex-1 px-4 py-7 sm:px-6 lg:py-12">
         {children}
       </main>
-      <div inert={menuOpen}>
+      <div inert={menuOpen} className="relative z-10">
         <SiteFooter />
       </div>
       <ConsentBanner />

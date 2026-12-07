@@ -131,7 +131,7 @@ export function ReportDialog() {
       role="presentation"
     >
       <div
-        className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px] dark:bg-black/65"
+        className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm dark:bg-black/70"
         aria-hidden
         onClick={resetAndClose}
       />
@@ -140,7 +140,7 @@ export function ReportDialog() {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-2xl shadow-slate-950/20 dark:shadow-black/60 sm:p-6"
+        className="vault-card relative w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-surface/95 p-5 backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 sm:p-6"
       >
         <button
           ref={closeButtonRef}

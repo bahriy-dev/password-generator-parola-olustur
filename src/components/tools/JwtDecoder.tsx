@@ -50,14 +50,14 @@ function HighlightedJson({ value }: { value: unknown }) {
 
 function Section({ title, aside, copy, children }: { title: string; aside?: ReactNode; copy: string; children: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-line">
-      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface px-3.5 py-2">
+    <section className="overflow-hidden rounded-2xl border border-line">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted/50 px-4 py-2.5">
         <h3 className="text-sm font-medium text-fg">
           {title} {aside && <span className="font-normal text-muted">· {aside}</span>}
         </h3>
         <CopyButton value={copy} />
       </div>
-      <div className="bg-surface-muted/60 px-3.5 py-3">{children}</div>
+      <div className="bg-bg/75 px-4 py-3.5 dark:bg-black/30">{children}</div>
     </section>
   );
 }

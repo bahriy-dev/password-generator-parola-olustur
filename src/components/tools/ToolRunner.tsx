@@ -83,7 +83,7 @@ function Report({ label, value }: { label: string; value: string }) {
         <h3 className="text-sm font-medium text-fg">{label}</h3>
         <CopyButton value={value} />
       </div>
-      <div className="rounded-xl border border-line bg-surface-muted/60 px-3.5 py-3 text-sm">
+      <div className="rounded-2xl border border-line bg-bg/75 px-4 py-3.5 text-sm dark:bg-black/30">
         {entries ? (
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5">
             {entries.map(([key, val]) => (

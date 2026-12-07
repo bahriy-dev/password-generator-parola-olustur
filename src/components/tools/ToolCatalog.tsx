@@ -32,7 +32,7 @@ export function ToolCatalog() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.catalog.searchPlaceholder}
-            className="h-10 w-full rounded-xl border border-line-strong bg-surface pl-10 pr-3.5 text-sm text-fg placeholder:text-subtle transition-[border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+            className="h-11 w-full rounded-2xl border border-line-strong bg-surface pl-10 pr-4 text-sm text-fg shadow-[0_1px_2px_rgba(11,15,25,0.04)] placeholder:text-subtle transition-[border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
           />
         </div>
         {/* Always one horizontally scrollable row, so the filters never take two lines; the right edge fades out to hint at more. */}
@@ -50,7 +50,7 @@ export function ToolCatalog() {
               aria-checked={category === c.key}
               tabIndex={category === c.key ? 0 : -1}
               onClick={() => setCategory(c.key)}
-              className={`shrink-0 snap-start whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-[13px] cursor-pointer transition-colors ${
+              className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] cursor-pointer transition-all ${
                 category === c.key
                   ? selectedClass
                   : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg'
@@ -67,13 +67,16 @@ export function ToolCatalog() {
         <p className="text-sm text-muted">{t.catalog.empty}</p>
       ) : (
         groups.map((group) => (
-          <section key={group.key} aria-labelledby={`cat-${group.key}`} className="space-y-2">
-            <h2 id={`cat-${group.key}`} className="text-sm font-semibold text-fg">{group.label}</h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none">
+          <section key={group.key} aria-labelledby={`cat-${group.key}`} className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <h2 id={`cat-${group.key}`} className="text-sm font-semibold tracking-[-0.01em] text-fg">{group.label}</h2>
+              <span className="font-mono text-xs tabular-nums text-subtle">{group.tools.length}</span>
+            </div>
+            <ul className="vault-card divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
               {group.tools.map((tool) => (
                 <li key={tool.id}>
-                  <Link href={href(toolHref(tool))} className="flex flex-col gap-0.5 px-4 py-3 transition-colors hover:bg-surface-muted/70 sm:flex-row sm:items-baseline sm:gap-4">
-                    <span className="shrink-0 text-sm font-medium text-fg sm:w-72">{toolText(tool, lang).name}</span>
+                  <Link href={href(toolHref(tool))} className="group flex flex-col gap-0.5 px-5 py-3.5 transition-colors hover:bg-primary-soft/35 sm:flex-row sm:items-baseline sm:gap-4">
+                    <span className="shrink-0 text-sm font-medium text-fg transition-colors group-hover:text-primary-soft-fg sm:w-72">{toolText(tool, lang).name}</span>
                     <span className="min-w-0 text-[13px] text-muted">{toolText(tool, lang).description}</span>
                   </Link>
                 </li>

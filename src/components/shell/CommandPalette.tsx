@@ -80,8 +80,8 @@ export function CommandPalette() {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[12vh] sm:px-4" role="presentation">
-      <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px] dark:bg-black/65" aria-hidden onClick={close} />
-      <div role="dialog" aria-modal="true" aria-label={t.search.label} className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-slate-950/20 dark:shadow-black/60">
+      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm dark:bg-black/70" aria-hidden onClick={close} />
+      <div role="dialog" aria-modal="true" aria-label={t.search.label} className="vault-card relative w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-surface/95 backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10">
         <div className="flex items-center gap-2.5 border-b border-line px-4">
           <Search className="size-4 shrink-0 text-subtle" aria-hidden />
           <input
@@ -139,7 +139,7 @@ export function CommandPalette() {
                   go(result);
                 }}
                 onMouseMove={() => setActive(index)}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors ${index === active ? 'bg-surface-muted' : ''}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 transition-colors ${index === active ? 'bg-primary-soft/70 text-fg' : ''}`}
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-fg">{result.label}</span>

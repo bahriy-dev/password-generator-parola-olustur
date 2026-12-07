@@ -9,48 +9,47 @@
  * with WCAG AA verified contrast ratios in both light and dark themes.
  */
 :root {
-  --bg: #fcfcfd;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-muted: #f3f5f8;
-  --fg: #0f172a;
-  --fg-muted: #475569;
-  --fg-subtle: #5b6778;
-  --line: #e5e8ef;
-  --line-strong: #cfd6e2;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --surface-muted: #eef1f6;
+  --fg: #0b0f19;
+  --fg-muted: #475467;
+  --fg-subtle: #58657a;
+  --line: #e2e7f0;
+  --line-strong: #c8d1e0;
+  --primary: #4338ca;
+  --primary-hover: #3730a3;
   --primary-fg: #ffffff;
-  --primary-soft: #eff6ff;
-  --primary-soft-fg: #1d4ed8;
-  --focus: #2563eb;
+  --primary-soft: #eef2ff;
+  --primary-soft-fg: #3730a3;
+  --focus: #4338ca;
   --success: #047857;
   --success-soft: #ecfdf5;
   --warning: #92400e;
   --warning-soft: #fffbeb;
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
-  --header-h: 3.75rem;
+  --header-h: 4rem;
   --container: 72rem;
   --content: 56rem;
-  --duration: 150ms;
+  --duration: 160ms;
 }
 
 .dark {
-  --bg: #0c0d11;
-  --surface: #13151c;
-  --surface-muted: #1b1e28;
-  --fg: #f4f5f7;
-  --fg-muted: #a1a8b5;
-  --fg-subtle: #9ca3af;
-  --line: #232734;
-  --line-strong: #32384a;
-  /* Same blue as light: white text on it keeps >= 5.1:1 contrast for WCAG AA. */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --bg: #07090e;
+  --surface: #0e121b;
+  --surface-muted: #151b28;
+  --fg: #f8fafc;
+  --fg-muted: #9ba6b8;
+  --fg-subtle: #8c98ad;
+  --line: #1e2636;
+  --line-strong: #2e384e;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
   --primary-fg: #ffffff;
-  --primary-soft: rgb(59 130 246 / 0.16);
-  --primary-soft-fg: #bfdbfe;
-  --focus: #60a5fa;
+  --primary-soft: rgb(99 102 241 / 0.16);
+  --primary-soft-fg: #c7d2fe;
+  --focus: #818cf8;
   --success: #34d399;
   --success-soft: rgb(16 185 129 / 0.12);
   --warning: #fbbf24;
@@ -111,13 +110,13 @@
   }
 
   ::selection {
-    background-color: #dbeafe;
-    color: #1e3a8a;
+    background-color: #e0e7ff;
+    color: #312e81;
   }
 
   .dark ::selection {
-    background-color: #1e3a8a;
-    color: #dbeafe;
+    background-color: #312e81;
+    color: #e0e7ff;
   }
 
   :focus-visible {
@@ -125,6 +124,37 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
+}
+
+/* Atmospheric architectural backdrop & flagship vault elevation. */
+.atelier-backdrop {
+  background-image:
+    radial-gradient(64rem 34rem at 50% -10%, rgba(79, 70, 229, 0.09), transparent 72%),
+    radial-gradient(36rem 24rem at 88% 4%, rgba(16, 185, 129, 0.045), transparent 70%),
+    radial-gradient(circle, rgba(11, 15, 25, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 42%, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 42%, transparent 82%);
+}
+
+.dark .atelier-backdrop {
+  background-image:
+    radial-gradient(64rem 36rem at 50% -10%, rgba(99, 102, 241, 0.17), transparent 72%),
+    radial-gradient(40rem 26rem at 84% 2%, rgba(16, 185, 129, 0.065), transparent 70%),
+    radial-gradient(circle, rgba(248, 250, 252, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.vault-card {
+  box-shadow:
+    0 1px 2px rgba(11, 15, 25, 0.04),
+    0 20px 44px -20px rgba(11, 15, 25, 0.14);
+}
+
+.dark .vault-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 56px -24px rgba(0, 0, 0, 0.78);
 }
 
 /* Scrollbars: thin and quiet, darker in dark mode. */
@@ -173,7 +203,7 @@ input[type="range"] {
 
 .dark input[type="range"] {
   --track: var(--line-strong);
-  --accent: #3b82f6;
+  --accent: #818cf8;
 }
 
 input[type="range"]:focus {
@@ -181,19 +211,19 @@ input[type="range"]:focus {
 }
 
 input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 7px;
   border-radius: 9999px;
   background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill));
 }
 
 input[type="range"]::-moz-range-track {
-  height: 6px;
+  height: 7px;
   border-radius: 9999px;
   background: var(--track);
 }
 
 input[type="range"]::-moz-range-progress {
-  height: 6px;
+  height: 7px;
   border-radius: 9999px;
   background: var(--accent);
 }
@@ -202,42 +232,47 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   margin-top: -7px;
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   border-radius: 9999px;
   background: var(--surface);
-  border: 1.5px solid var(--line-strong);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  border: 2px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(11, 15, 25, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.14), 0 2px 8px rgba(11, 15, 25, 0.24);
 }
 
 input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   border-radius: 9999px;
   background: var(--surface);
-  border: 1.5px solid var(--line-strong);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+  border: 2px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(11, 15, 25, 0.22);
 }
 
 input[type="range"]:focus-visible::-webkit-slider-thumb {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.28);
 }
 
 input[type="range"]:focus-visible::-moz-range-thumb {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.28);
 }
 
 .dark input[type="range"]::-webkit-slider-thumb {
-  background: #f4f5f7;
-  border-color: #4b5563;
+  background: #f8fafc;
+  border-color: #818cf8;
 }
 
 .dark input[type="range"]::-moz-range-thumb {
-  background: #f4f5f7;
-  border-color: #4b5563;
+  background: #f8fafc;
+  border-color: #818cf8;
 }
 
 /* Respect the OS "reduce motion" setting: no transitions, animations or smooth scrolling. */

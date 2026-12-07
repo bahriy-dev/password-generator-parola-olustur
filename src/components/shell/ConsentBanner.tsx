@@ -107,7 +107,7 @@ export function ConsentBanner() {
     <section
       role="dialog"
       aria-label={t.consent.title}
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-line bg-surface p-4 shadow-xl shadow-slate-900/10 dark:shadow-black/50 sm:bottom-4 sm:p-5"
+      className="vault-card fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl border border-line bg-surface/95 p-4 backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 sm:bottom-4 sm:p-5"
     >
       <h2 className="text-sm font-semibold text-fg">{t.consent.title}</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">

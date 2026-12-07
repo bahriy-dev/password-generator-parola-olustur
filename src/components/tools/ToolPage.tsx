@@ -42,7 +42,7 @@ export function RelatedTools({ tool, lang }: { tool: SecurityTool; lang: Locale 
           <li key={t.id}>
             <Link
               href={localizePath(toolHref(t), lang)}
-              className="group flex h-full items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] dark:hover:shadow-none"
+              className="vault-card group flex h-full items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-4 transition-all hover:-translate-y-0.5 hover:border-line-strong"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-fg">{toolText(t, lang).name}</span>
@@ -67,7 +67,7 @@ export function ToolPage({ tool, lang, children }: { tool: SecurityTool; lang: L
         <Breadcrumb lang={lang} items={[{ href: '/araclar', label: UI[lang].common.tools }, { label: categoryText(tool.category, lang).name }]} />
         <PageHeader title={text.name} description={text.description} meta={tool.standard ? <Badge>{tool.standard}</Badge> : undefined} />
       </div>
-      <Panel className="p-5 sm:p-6">
+      <Panel className="p-5 sm:p-7">
         <ToolRunner key={tool.id} tool={tool} />
       </Panel>
       {children}

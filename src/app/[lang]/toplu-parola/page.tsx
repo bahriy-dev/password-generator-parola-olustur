@@ -93,10 +93,10 @@ export default function BulkPasswordPage() {
       {items.length > 0 && (
         <ol aria-label={b.list} className={`divide-y divide-line overflow-hidden ${panelClass}`}>
           {items.map((item, index) => (
-            <li key={item.id} className="flex items-center gap-3 px-3.5 py-2.5 sm:px-4">
+            <li key={item.id} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/45 sm:px-5">
               <span className="w-8 shrink-0 text-right text-[13px] tabular-nums text-subtle">{index + 1}</span>
               <span className="min-w-0 flex-1 select-all break-all font-mono text-sm text-fg">{item.password}</span>
-              <span className="hidden shrink-0 text-[13px] tabular-nums text-muted sm:inline">{item.entropyBits} bit</span>
+              <span className="hidden shrink-0 rounded-full border border-line bg-surface-muted px-2.5 py-0.5 text-xs tabular-nums text-muted sm:inline">{item.entropyBits} bit</span>
               <CopyButton value={item.password} />
             </li>
           ))}
