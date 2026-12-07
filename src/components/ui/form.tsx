@@ -17,8 +17,8 @@ export const selectedClass = 'border-primary/40 bg-primary-soft text-primary-sof
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-gradient-to-b from-primary to-primary-hover text-primary-fg shadow-[0_1px_2px_rgba(67,56,202,0.34),inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110',
-  secondary: 'border border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(11,15,25,0.05)] hover:border-subtle hover:bg-surface-muted/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+  primary: 'bg-gradient-to-b from-primary to-primary-hover text-primary-fg shadow-[0_1px_2px_rgba(67,56,202,0.4),0_6px_18px_-6px_rgba(79,70,229,0.55),inset_0_1px_0_rgba(255,255,255,0.24)] hover:brightness-110 hover:shadow-[0_2px_4px_rgba(67,56,202,0.45),0_10px_24px_-6px_rgba(79,70,229,0.65),inset_0_1px_0_rgba(255,255,255,0.28)]',
+  secondary: 'border border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(11,15,25,0.05)] hover:border-subtle hover:bg-surface-muted/85 dark:bg-surface-muted/65 dark:hover:bg-surface-muted dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]',
   ghost: 'text-muted hover:bg-surface-muted hover:text-fg',
 };
 
@@ -128,7 +128,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
   const values = options.map((o) => o.value);
   const focusable = values.includes(value) ? value : values[0];
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-line bg-surface-muted/90 p-1">
+    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-line bg-surface-muted/85 p-1 shadow-[inset_0_1px_2px_rgba(11,15,25,0.05)] dark:bg-surface-muted/75 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]">
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -139,9 +139,9 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
             aria-checked={active}
             tabIndex={option.value === focusable ? 0 : -1}
             onClick={() => onChange(option.value)}
-            className={`whitespace-nowrap rounded-xl font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-1.5 text-sm'} ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-sm'} ${
               active
-                ? 'bg-surface text-fg shadow-[0_1px_3px_rgba(11,15,25,0.08)] dark:bg-surface dark:ring-1 dark:ring-white/10'
+                ? 'bg-surface text-fg shadow-[0_1px_3px_rgba(11,15,25,0.1),0_4px_12px_-4px_rgba(11,15,25,0.12)] dark:bg-[#1a2234] dark:text-white dark:ring-1 dark:ring-white/12 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                 : 'text-muted hover:text-fg'
             }`}
           >
@@ -197,9 +197,9 @@ export function OutputBlock({ label, value, rows, actions }: { label: string; va
   const id = useId();
   const lineCount = rows ?? Math.min(12, Math.max(2, value.split('\n').length + Math.floor(value.length / 90)));
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-fg">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted/50 px-4 py-2">
+        <label htmlFor={id} className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
           {label}
         </label>
         <div className="flex items-center gap-1.5">
@@ -213,7 +213,7 @@ export function OutputBlock({ label, value, rows, actions }: { label: string; va
         rows={lineCount}
         value={value}
         onFocus={(e) => e.currentTarget.select()}
-        className={`${control} resize-y font-mono text-[13px] leading-relaxed bg-surface-muted/70! break-all`}
+        className="w-full resize-y bg-bg/75 px-4 py-3 font-mono text-[13px] leading-relaxed text-fg break-all focus:outline-none dark:bg-black/35"
       />
     </div>
   );

@@ -126,35 +126,76 @@
   }
 }
 
-/* Atmospheric architectural backdrop & flagship vault elevation. */
+/* Architectural studio grid + multi-point ambient lighting + metallic hardware vault elevation. */
 .atelier-backdrop {
   background-image:
-    radial-gradient(64rem 34rem at 50% -10%, rgba(79, 70, 229, 0.09), transparent 72%),
-    radial-gradient(36rem 24rem at 88% 4%, rgba(16, 185, 129, 0.045), transparent 70%),
-    radial-gradient(circle, rgba(11, 15, 25, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 42%, transparent 82%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 42%, transparent 82%);
+    radial-gradient(58rem 32rem at 50% -12%, rgba(79, 70, 229, 0.12), transparent 72%),
+    radial-gradient(36rem 24rem at 15% 0%, rgba(14, 165, 233, 0.06), transparent 70%),
+    radial-gradient(36rem 24rem at 85% 4%, rgba(16, 185, 129, 0.06), transparent 70%),
+    linear-gradient(to right, rgba(11, 15, 25, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 15, 25, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 86%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 86%);
 }
 
 .dark .atelier-backdrop {
   background-image:
-    radial-gradient(64rem 36rem at 50% -10%, rgba(99, 102, 241, 0.17), transparent 72%),
-    radial-gradient(40rem 26rem at 84% 2%, rgba(16, 185, 129, 0.065), transparent 70%),
-    radial-gradient(circle, rgba(248, 250, 252, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+    radial-gradient(64rem 38rem at 50% -14%, rgba(99, 102, 241, 0.24), transparent 70%),
+    radial-gradient(40rem 28rem at 14% 2%, rgba(56, 189, 248, 0.09), transparent 70%),
+    radial-gradient(40rem 28rem at 86% 2%, rgba(16, 185, 129, 0.09), transparent 70%),
+    linear-gradient(to right, rgba(248, 250, 252, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 250, 252, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 .vault-card {
   box-shadow:
     0 1px 2px rgba(11, 15, 25, 0.04),
-    0 20px 44px -20px rgba(11, 15, 25, 0.14);
+    0 12px 32px -14px rgba(11, 15, 25, 0.1),
+    0 24px 48px -28px rgba(67, 56, 202, 0.08);
 }
 
 .dark .vault-card {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 56px -24px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+/* Outer metallic chamfered border shell for the flagship vault panel. */
+.vault-shell {
+  padding: 1px;
+  border-radius: 1.75rem;
+  background: linear-gradient(180deg, rgba(67, 56, 202, 0.24) 0%, rgba(200, 209, 224, 0.7) 45%, rgba(200, 209, 224, 0.5) 100%);
+  box-shadow:
+    0 2px 4px rgba(11, 15, 25, 0.04),
+    0 24px 64px -24px rgba(11, 15, 25, 0.16),
+    0 12px 32px -16px rgba(67, 56, 202, 0.14);
+}
+
+.dark .vault-shell {
+  background: linear-gradient(180deg, rgba(129, 140, 248, 0.42) 0%, rgba(46, 56, 78, 0.6) 38%, rgba(30, 38, 54, 0.5) 100%);
+  box-shadow:
+    0 32px 80px -24px rgba(0, 0, 0, 0.92),
+    0 0 48px -18px rgba(79, 70, 229, 0.35);
+}
+
+/* Deep recessed hardware readout well inside the vault. */
+.vault-chamber {
+  background:
+    radial-gradient(36rem 14rem at 50% 0%, rgba(67, 56, 202, 0.045), transparent 72%),
+    var(--bg);
+  box-shadow: inset 0 2px 6px rgba(11, 15, 25, 0.045);
+}
+
+.dark .vault-chamber {
+  background:
+    radial-gradient(40rem 16rem at 50% 0%, rgba(99, 102, 241, 0.11), transparent 72%),
+    #05070c;
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* Scrollbars: thin and quiet, darker in dark mode. */
