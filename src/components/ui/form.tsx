@@ -1,9 +1,9 @@
 'use client';
 
 import { useLocale } from '@/lib/i18n';
-import { AlertTriangle,Check,CheckCircle2,Copy,Info,XCircle } from 'lucide-react';
-import { useAdoptPreHydrationValue,useHydrated } from '@/lib/hydration';
-import { cloneElement,forwardRef,isValidElement,useEffect,useId,useImperativeHandle,useRef,useState,type ButtonHTMLAttributes,type KeyboardEvent,type InputHTMLAttributes,type ReactNode,type SelectHTMLAttributes,type TextareaHTMLAttributes } from 'react';
+import { AlertTriangle, Check, CheckCircle2, Copy, Info, XCircle } from 'lucide-react';
+import { useAdoptPreHydrationValue, useHydrated } from '@/lib/hydration';
+import { cloneElement, forwardRef, isValidElement, useEffect, useId, useImperativeHandle, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
 // Shared form vocabulary: every tool composes these so spacing, focus, and typography stay consistent.
 
@@ -113,10 +113,10 @@ export function radioGroupKeyDown<T>(e: KeyboardEvent<HTMLElement>, values: read
   const index = values.indexOf(value);
   const next =
     e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (index + 1) % values.length
-    : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (index - 1 + values.length) % values.length
-    : e.key === 'Home' ? 0
-    : e.key === 'End' ? values.length - 1
-    : -1;
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (index - 1 + values.length) % values.length
+        : e.key === 'Home' ? 0
+          : e.key === 'End' ? values.length - 1
+            : -1;
   if (next < 0) return;
   e.preventDefault();
   onChange(values[next]);
@@ -139,11 +139,10 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
             aria-checked={active}
             tabIndex={option.value === focusable ? 0 : -1}
             onClick={() => onChange(option.value)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-sm'} ${
-              active
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-sm'} ${active
                 ? 'bg-surface text-fg shadow-[0_1px_3px_rgba(11,15,25,0.1),0_4px_12px_-4px_rgba(11,15,25,0.12)] dark:bg-[#1a2234] dark:text-white dark:ring-1 dark:ring-white/12 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                 : 'text-muted hover:text-fg'
-            }`}
+              }`}
           >
             {option.label}
           </button>

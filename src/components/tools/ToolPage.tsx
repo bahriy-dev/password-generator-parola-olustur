@@ -1,10 +1,10 @@
 import { toolHref } from '@/components/shell/nav-data';
-import { Badge, PageHeader, Panel } from '@/components/ui/form';
-import { ArrowRight, ChevronRight } from 'lucide-react';
-import { categoryText, toolText } from '@/lib/i18n/catalog';
-import { localizePath, type Locale } from '@/lib/i18n/routing';
+import { Badge,PageHeader,Panel } from '@/components/ui/form';
+import { ArrowRight,ChevronRight } from 'lucide-react';
+import { categoryText,toolText } from '@/lib/i18n/catalog';
+import { localizePath,type Locale } from '@/lib/i18n/routing';
 import { UI } from '@/lib/i18n/ui';
-import { ALL_TOOLS, type SecurityTool } from '@/lib/tools-registry';
+import { ALL_TOOLS,type SecurityTool } from '@/lib/tools-registry';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getToolContent } from '@/content/tools';
@@ -42,7 +42,7 @@ export function RelatedTools({ tool, lang }: { tool: SecurityTool; lang: Locale 
           <li key={t.id}>
             <Link
               href={localizePath(toolHref(t), lang)}
-              className="group flex h-full items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] dark:hover:shadow-none"
+              className="vault-card group flex h-full items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-4 transition-all hover:-translate-y-0.5 hover:border-line-strong"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-fg">{toolText(t, lang).name}</span>
