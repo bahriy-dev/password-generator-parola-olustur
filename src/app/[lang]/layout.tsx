@@ -39,23 +39,24 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f7f9' },
-    { media: '(prefers-color-scheme: dark)', color: '#07090e' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f0e6' },
+    { media: '(prefers-color-scheme: dark)', color: '#070907' },
   ],
   width: 'device-width',
   initialScale: 1,
 };
 
-// Applies the saved theme before first paint so dark-mode users do not see a light flash.
-const themeScript = `try{if(localStorage.getItem('parola_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
+// Dark (terminal) is the default theme. The script runs before first paint so light-mode users do not see a dark
+// flash; the dark class is also on the server-rendered <html>, so the default needs no script at all.
+const themeScript = `try{if(localStorage.getItem('parola_theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}`;
 
 export default async function RootLayout({ children, params }: LangParams & { children: React.ReactNode }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const nonce=(await headers()).get('x-nonce') ?? undefined;
   return (
-    // The pre-paint script below may add the dark class before hydration.
-    <html lang={lang} suppressHydrationWarning>
+    // The pre-paint script below may remove the dark class before hydration.
+    <html lang={lang} className="dark" suppressHydrationWarning>
       <head>
         <script
           nonce={nonce}

@@ -131,7 +131,7 @@ export function ReportDialog() {
       role="presentation"
     >
       <div
-        className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm dark:bg-black/70"
+        className="absolute inset-0 bg-black/60 dark:bg-black/75"
         aria-hidden
         onClick={resetAndClose}
       />
@@ -140,20 +140,20 @@ export function ReportDialog() {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="vault-card relative w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-surface/95 p-5 backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 sm:p-6"
+        className="term-card relative w-full max-w-lg overflow-hidden border border-primary/50 bg-surface p-5 sm:p-6"
       >
         <button
           ref={closeButtonRef}
           type="button"
           onClick={resetAndClose}
           aria-label={r.close}
-          className="absolute right-3.5 top-3.5 inline-flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-fg cursor-pointer"
+          className="absolute right-3.5 top-3.5 inline-flex size-9 items-center justify-center rounded-sm text-muted transition-colors hover:bg-surface-muted hover:text-fg cursor-pointer"
         >
           <X className="size-4" />
         </button>
 
         <div className="flex items-start gap-3 pr-9">
-          <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
+          <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-sm bg-primary-soft text-primary-soft-fg">
             <Flag className="size-4" aria-hidden />
           </span>
           <div className="min-w-0 space-y-1">
@@ -167,7 +167,7 @@ export function ReportDialog() {
         </div>
 
         {result ? (
-          <div className="mt-5 space-y-4 rounded-xl border border-line bg-surface-muted/50 p-5 text-center" role="status">
+          <div className="mt-5 space-y-4 rounded-sm border border-line bg-surface-muted/50 p-5 text-center" role="status">
             <div className="mx-auto inline-flex size-10 items-center justify-center rounded-full bg-success-soft text-success">
               <CheckCircle2 className="size-5" aria-hidden />
             </div>
@@ -177,7 +177,7 @@ export function ReportDialog() {
                 {result.duplicate ? r.duplicateNote : r.successNote}
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-sm border border-line bg-surface px-3 py-2">
               <span className="text-xs text-muted">{r.trackingCode}:</span>
               <code className="font-mono text-sm font-semibold text-fg">{result.id}</code>
               <CopyButton value={result.id} size="sm" />
@@ -188,7 +188,7 @@ export function ReportDialog() {
           </div>
         ) : (
           <form className="mt-5 space-y-4" onSubmit={(e) => void submit(e)}>
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface-muted/60 px-3 py-2 text-xs text-muted">
+            <div className="flex flex-wrap items-center gap-2 rounded-sm border border-line bg-surface-muted/60 px-3 py-2 text-xs text-muted">
               <span className="font-medium text-fg">{r.pageLabel}:</span>
               <code className="truncate font-mono text-fg">{pathname}</code>
               {toolId && (
@@ -206,7 +206,7 @@ export function ReportDialog() {
                   return (
                     <label
                       key={item.id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-[13px] transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2.5 text-[13px] transition-colors ${
                         selected
                           ? 'border-primary/40 bg-primary-soft font-medium text-primary-soft-fg'
                           : 'border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-muted/60'
@@ -241,7 +241,7 @@ export function ReportDialog() {
                 maxLength={500}
                 rows={3}
                 placeholder={r.notePlaceholder}
-                className="w-full resize-y rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle transition-[border-color,box-shadow] hover:border-subtle focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+                className="w-full resize-y rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle transition-[border-color,box-shadow] hover:border-subtle focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
               />
               <p className="text-xs text-muted">{r.privacyHint}</p>
             </div>

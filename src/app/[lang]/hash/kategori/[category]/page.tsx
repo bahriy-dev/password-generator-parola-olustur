@@ -64,8 +64,8 @@ export default async function CategoryPage({ params }: Props) {
 
       {algos.length > 0 && (
         <section aria-labelledby="algorithms" className="space-y-3">
-          <h2 id="algorithms" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.categoryAlgorithms}</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="flex items-baseline gap-2"><span aria-hidden className="text-lg font-bold text-primary">##</span><h2 id="algorithms" className="text-lg font-bold tracking-[-0.03em] text-fg">{t.hashPage.categoryAlgorithms}</h2></div>
+          <ul className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface">
             {algos.map((a) => (
               <li key={a.slug}>
                 <Link href={localizePath(`/hash/${a.slug}`, lang)} className="flex flex-col gap-0.5 px-4 py-3 transition-colors hover:bg-surface-muted sm:flex-row sm:items-baseline sm:gap-4">

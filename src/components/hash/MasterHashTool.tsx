@@ -256,7 +256,7 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
         identified.length === 0 ? (
           <Notice role="status">{h.noMatch}</Notice>
         ) : (
-          <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-bg/75 dark:bg-black/30">
+          <ol className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-bg/75 dark:bg-black/30">
             {identified.map((m) => (
               <li key={m.algorithm.slug} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4">
                 <span className="text-sm font-medium text-fg sm:w-48">{m.algorithm.name}</span>
@@ -268,7 +268,7 @@ export function MasterHashTool({ initialAlgorithm = 'sha-256', initialCategory, 
       )}
 
       {results.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-bg/75 dark:bg-black/30">
+        <ul className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-bg/75 dark:bg-black/30">
           {results.map((r) => (
             <li key={r.algorithm} className="space-y-1.5 px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">

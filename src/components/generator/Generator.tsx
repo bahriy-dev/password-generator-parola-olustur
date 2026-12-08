@@ -28,11 +28,11 @@ const PRESETS: Record<'env' | 'db' | 'long', { options: Partial<RandomPasswordOp
   long: { options: { length: 64, symbols: true, excludeSimilar: false, noAdjacentDuplicates: false, excludedChars: '' } },
 };
 
-const STRENGTH: Record<StrengthLevel, { text: string; bar: string; filled: number }> = {
-  weak: { text: 'text-danger', bar: 'bg-red-600 dark:bg-red-400', filled: 1 },
-  medium: { text: 'text-warning', bar: 'bg-amber-500', filled: 2 },
-  strong: { text: 'text-success', bar: 'bg-emerald-600 dark:bg-emerald-400 dark:shadow-[0_0_10px_rgba(52,211,153,0.45)]', filled: 3 },
-  very_strong: { text: 'text-success', bar: 'bg-emerald-600 dark:bg-emerald-400 dark:shadow-[0_0_12px_rgba(52,211,153,0.55)]', filled: 4 },
+const STRENGTH: Record<StrengthLevel, { text: string; filled: number }> = {
+  weak: { text: 'text-danger', filled: 1 },
+  medium: { text: 'text-warning', filled: 2 },
+  strong: { text: 'text-success', filled: 3 },
+  very_strong: { text: 'text-success', filled: 4 },
 };
 
 const MODE_VALUES = ['random', 'passphrase', 'pin'] as const;
@@ -55,7 +55,7 @@ function Characters({ value }: { value: string }) {
   return (
     <>
       {Array.from(value).map((char, index) => (
-        <span key={index} className={/[0-9]/.test(char) ? 'text-indigo-700 dark:text-indigo-300' : /\p{L}/u.test(char) ? undefined : 'text-amber-700 dark:text-amber-300'}>
+        <span key={index} className={/[0-9]/.test(char) ? 'text-primary' : /\p{L}/u.test(char) ? undefined : 'text-accent'}>
           {char}
         </span>
       ))}
@@ -76,7 +76,8 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-fg">
+        <label htmlFor={id} className="text-[13px] font-medium text-fg">
+          <span aria-hidden className="text-primary">› </span>
           {label}
         </label>
         <div className="flex flex-wrap items-center gap-1">
@@ -89,7 +90,7 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
                 onChange(preset);
               }}
               aria-pressed={value === preset}
-              className={`h-9 min-w-9 rounded-xl border px-2.5 text-[13px] tabular-nums cursor-pointer transition-all sm:h-7.5 sm:min-w-8 ${value === preset ? selectedClass : 'border-transparent text-muted hover:bg-surface-muted hover:text-fg'}`}
+              className={`h-9 min-w-9 rounded-sm border px-2.5 text-[12px] tabular-nums cursor-pointer transition-colors sm:h-7.5 sm:min-w-8 ${value === preset ? selectedClass : 'border-line text-muted hover:border-primary hover:text-primary'}`}
             >
               {preset}
             </button>
@@ -109,7 +110,7 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
             }}
             onBlur={commit}
             onKeyDown={(e) => e.key === 'Enter' && commit()}
-            className="h-9! ml-1 w-16! rounded-lg! px-2! text-right tabular-nums sm:h-7.5!"
+            className="h-9! ml-1 w-16! px-2! text-right tabular-nums sm:h-7.5!"
             aria-describedby={unitId}
           />
           <span id={unitId} className="text-[13px] text-muted">{unit}</span>
@@ -135,7 +136,10 @@ function LengthControl({ label, value, min, max, presets, unit, onChange }: { la
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-fg">{title}</legend>
+      <legend className="text-[13px] font-medium text-fg">
+        <span aria-hidden className="text-primary">› </span>
+        {title}
+      </legend>
       {children}
     </fieldset>
   );
@@ -243,13 +247,32 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
   }, [regenerate, copy]);
 
   const byteLength = new TextEncoder().encode(displayed).length;
+  // The current settings written as a CLI call; decorative, so it is hidden from assistive technology.
+  const command = useMemo(() => {
+    const parts = ['parola', mode];
+    if (mode === 'random') {
+      const sets = [randomOptions.uppercase && 'A-Z', randomOptions.lowercase && 'a-z', randomOptions.numbers && '0-9', randomOptions.symbols && '!#$'].filter(Boolean).join(',');
+      parts.push(`--length=${randomOptions.length}`);
+      if (sets) parts.push(`--charset=${sets}`);
+      if (randomOptions.excludeSimilar) parts.push('--no-similar');
+    } else if (mode === 'passphrase') {
+      parts.push(`--words=${passphraseOptions.wordCount}`, `--sep='${passphraseOptions.separator}'`, `--lang=${passphraseOptions.language}`);
+    } else {
+      parts.push(`--digits=${pinOptions.length}`);
+    }
+    if (format !== 'plain') parts.push(`--format=${format}`);
+    return parts.join(' ');
+  }, [mode, randomOptions, passphraseOptions, pinOptions, format]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="space-y-6">
-        {heading}
-        <div className="flex justify-start sm:justify-center">
+      {heading}
+
+      {/* 1. Terminal window: mode tabs, the command these settings correspond to, the value and its telemetry. */}
+      <section aria-label={g.output} className="term-window overflow-hidden rounded-sm border border-line-strong bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted px-2 py-2 sm:px-3">
           <Segmented
+            size="sm"
             label={g.modeLabel}
             value={mode}
             options={MODE_VALUES.map((value) => {
@@ -258,7 +281,7 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
                 value,
                 label: (
                   <>
-                    <Icon className="size-3.5 shrink-0 opacity-75" aria-hidden />
+                    <Icon className="size-3.5 shrink-0" aria-hidden />
                     <span>{g.modes[value]}</span>
                   </>
                 ),
@@ -266,123 +289,108 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
             })}
             onChange={setMode}
           />
+          <span className="hidden items-center gap-3 pr-1 text-[11px] text-muted sm:flex" aria-hidden>
+            <span className="flex items-center gap-1.5"><Kbd>R</Kbd> {g.keys.r}</span>
+            <span className="flex items-center gap-1.5"><Kbd>C</Kbd> {g.keys.c}</span>
+            <span className="flex items-center gap-1.5"><Kbd>H</Kbd> {g.keys.h}</span>
+          </span>
         </div>
-      </div>
 
-      {/* 1. Hardware Vault Output Stage */}
-      <section aria-label={g.output} className="vault-shell">
-        <div className="overflow-hidden rounded-[calc(1.75rem-1px)] bg-surface">
-          {/* Instrument Bezel Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 bg-surface-muted/40 px-5 py-2.5 text-[11px] font-medium text-muted sm:px-6">
-            <span className="inline-flex items-center gap-2 font-mono uppercase tracking-[0.1em]">
-              <span className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]" aria-hidden />
-              <span>CSPRNG · {g.modes[mode]}</span>
-            </span>
-            <span className="hidden items-center gap-3 sm:flex" aria-hidden>
-              <span className="flex items-center gap-1.5"><Kbd>R</Kbd> {g.keys.r}</span>
-              <span className="flex items-center gap-1.5"><Kbd>C</Kbd> {g.keys.c}</span>
-              <span className="flex items-center gap-1.5"><Kbd>H</Kbd> {g.keys.h}</span>
-            </span>
-          </div>
-
-          {/* Recessed Secret Chamber */}
-          <div className="p-4 sm:p-6">
-            <div className="vault-chamber flex flex-col gap-4 rounded-2xl border border-line/90 p-5 sm:flex-row sm:items-center sm:px-6 sm:py-6">
-              <output
-                aria-live="polite"
-                aria-label={g.outputLabel}
-                className="min-h-11 min-w-0 flex-1 select-all break-all font-mono text-[1.45rem] font-medium leading-[1.35] tracking-[0.03em] text-fg sm:text-[1.9rem]"
-              >
-                {!displayed ? <span className="text-base text-subtle">—</span> : visible ? format === 'plain' ? <Characters value={displayed} /> : displayed : <span aria-label={g.hidden}>{'•'.repeat(Math.min(displayed.length, 40))}</span>}
-              </output>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button variant="secondary" onClick={() => setVisible((v) => !v)} aria-label={visible ? t.common.hide : t.common.show} title={`${visible ? t.common.hide : t.common.show} (H)`} className="w-10 px-0!">
-                  {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </Button>
-                <Button variant="secondary" onClick={regenerate} title={g.regenerateTitle} className="group/regen">
-                  <RotateCw className="size-4 transition-transform duration-300 group-active/regen:rotate-90" aria-hidden />
-                  <span>{g.regenerate}</span>
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={copy}
-                  disabled={!displayed}
-                  title={g.copyTitle}
-                  className={copied ? 'from-emerald-600! to-emerald-700!' : ''}
-                >
-                  {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-                  <span aria-live="polite">{copied ? t.common.copied : t.common.copy}</span>
-                </Button>
-              </div>
+        <div className="bg-bg px-4 py-5 sm:px-6 sm:py-6">
+          <p aria-hidden className="truncate text-[12px] text-subtle">
+            <span className="text-primary">$</span> {command}
+          </p>
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <output
+              aria-live="polite"
+              aria-label={g.outputLabel}
+              className={`min-h-11 min-w-0 flex-1 select-all break-all font-mono text-[1.4rem] font-medium leading-[1.35] tracking-[0.02em] text-fg term-glow sm:text-[1.85rem] ${displayed ? 'term-cursor' : ''}`}
+            >
+              {!displayed ? <span className="text-base text-subtle">—</span> : visible ? format === 'plain' ? <Characters value={displayed} /> : displayed : <span aria-label={g.hidden}>{'•'.repeat(Math.min(displayed.length, 40))}</span>}
+            </output>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button variant="secondary" onClick={() => setVisible((v) => !v)} aria-label={visible ? t.common.hide : t.common.show} title={`${visible ? t.common.hide : t.common.show} (H)`} className="w-10 px-0!">
+                {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </Button>
+              <Button variant="secondary" onClick={regenerate} title={g.regenerateTitle} className="group/regen">
+                <RotateCw className="size-4 transition-transform duration-300 group-active/regen:rotate-90" aria-hidden />
+                <span>{g.regenerate}</span>
+              </Button>
+              <Button variant="primary" onClick={copy} disabled={!displayed} title={g.copyTitle} className="min-w-28">
+                {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+                <span aria-live="polite">{copied ? t.common.copied : t.common.copy}</span>
+              </Button>
             </div>
           </div>
+        </div>
 
-          {/* Telemetry Deck */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line/80 bg-surface-muted/45 px-5 py-3 text-[13px] text-muted sm:px-6">
-            <span className="flex items-center gap-2.5">
-              <span className="flex gap-1" aria-hidden>
-                {[1, 2, 3, 4].map((i) => (
-                  <span key={i} className={`h-1.5 w-6 rounded-full transition-all ${password && i <= strength.filled ? strength.bar : 'bg-line-strong'}`} />
-                ))}
-              </span>
-              <span className={`font-semibold ${password ? strength.text : ''}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</span>
+        {/* Telemetry, written like program output. */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface px-4 py-3 text-[12px] text-muted sm:px-6">
+          <span className="flex items-center gap-2">
+            <span aria-hidden className="tracking-[-0.08em]">
+              <span className="text-subtle">[</span>
+              <span className={password ? strength.text : 'text-subtle'}>{'█'.repeat(password ? strength.filled * 3 : 0)}</span>
+              <span className="text-line-strong">{'░'.repeat(12 - (password ? strength.filled * 3 : 0))}</span>
+              <span className="text-subtle">]</span>
             </span>
-            <span className="hidden h-3.5 w-px bg-line sm:inline-block" aria-hidden />
-            <span title={g.entropyTitle} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs">
-              <span className="tabular-nums font-semibold text-fg">{analysis.entropyBits}</span>
-              <span>{g.entropy}</span>
+            <span className={`font-semibold ${password ? strength.text : ''}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</span>
+          </span>
+          <span title={g.entropyTitle} className="inline-flex items-center gap-1.5">
+            <span className="font-semibold tabular-nums text-fg">{analysis.entropyBits}</span>
+            <span>{g.entropy}</span>
+          </span>
+          {analysis.searchSpaceText && analysis.searchSpaceText !== '0' && (
+            <span className="hidden font-mono text-muted md:inline">
+              <span aria-hidden>≈ </span>
+              <span className="text-fg">{analysis.searchSpaceText}</span>
             </span>
-            {analysis.searchSpaceText && analysis.searchSpaceText !== '0' && (
-              <span className="hidden items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-xs text-muted md:inline-flex">
-                <span className="text-fg">{analysis.searchSpaceText}</span>
-              </span>
-            )}
-            <span className="ml-auto text-xs sm:text-[13px]">
-              <span className="tabular-nums font-medium text-fg">{Array.from(displayed).length}</span> {g.characters} · {byteLength} {t.common.bytes}
-            </span>
-            {mode === 'passphrase' && (
-              <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs">
-                {g.wordList(passphraseOptions.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length)}
-              </span>
-            )}
-          </div>
-
-          {error && (
-            <div className="border-t border-line bg-surface p-4 sm:px-6">
-              <Notice tone="error">{error}</Notice>
-            </div>
           )}
+          {mode === 'passphrase' && (
+            <span>{g.wordList(passphraseOptions.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length)}</span>
+          )}
+          <span className="ml-auto">
+            <span className="font-medium tabular-nums text-fg">{Array.from(displayed).length}</span> {g.characters} · {byteLength} {t.common.bytes}
+          </span>
         </div>
+
+        {error && (
+          <div className="border-t border-line bg-surface p-4 sm:px-6">
+            <Notice tone="error">{error}</Notice>
+          </div>
+        )}
       </section>
 
       {/* 2. Configuration Deck */}
       <section aria-label={g.settings} className={`${panelClass} p-5 sm:p-7`}>
+        <p aria-hidden className="-mx-5 -mt-5 mb-6 border-b border-line bg-surface-muted px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle sm:-mx-7 sm:-mt-7 sm:px-7">
+          # {g.settings}
+        </p>
         {mode === 'random' && (
           <div className="space-y-6">
             <LengthControl label={g.length} unit={g.unitChars} value={randomOptions.length} min={4} max={128} presets={[12, 16, 20, 32, 64]} onChange={(length) => random({ length })} />
             <Group title={g.charGroup}>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <div className={`relative rounded-2xl border px-3.5 py-3.5 transition-all ${randomOptions.uppercase ? 'border-primary/45 bg-primary-soft/50 shadow-[0_2px_10px_-4px_rgba(67,56,202,0.2)]' : 'border-line bg-surface-muted/35 hover:border-line-strong'}`}>
-                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 rounded-md border border-line/80 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">AZ</span>
+                <div className={`relative rounded-sm border px-3.5 py-3.5 transition-colors ${randomOptions.uppercase ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
+                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">AZ</span>
                   <Checkbox label={g.upper} hint="A–Z" checked={randomOptions.uppercase} onChange={(uppercase) => random({ uppercase })} />
                 </div>
-                <div className={`relative rounded-2xl border px-3.5 py-3.5 transition-all ${randomOptions.lowercase ? 'border-primary/45 bg-primary-soft/50 shadow-[0_2px_10px_-4px_rgba(67,56,202,0.2)]' : 'border-line bg-surface-muted/35 hover:border-line-strong'}`}>
-                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 rounded-md border border-line/80 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">az</span>
+                <div className={`relative rounded-sm border px-3.5 py-3.5 transition-colors ${randomOptions.lowercase ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
+                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">az</span>
                   <Checkbox label={g.lower} hint="a–z" checked={randomOptions.lowercase} onChange={(lowercase) => random({ lowercase })} />
                 </div>
-                <div className={`relative rounded-2xl border px-3.5 py-3.5 transition-all ${randomOptions.numbers ? 'border-primary/45 bg-primary-soft/50 shadow-[0_2px_10px_-4px_rgba(67,56,202,0.2)]' : 'border-line bg-surface-muted/35 hover:border-line-strong'}`}>
-                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 rounded-md border border-line/80 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">09</span>
+                <div className={`relative rounded-sm border px-3.5 py-3.5 transition-colors ${randomOptions.numbers ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
+                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">09</span>
                   <Checkbox label={g.digits} hint="0–9" checked={randomOptions.numbers} onChange={(numbers) => random({ numbers })} />
                 </div>
-                <div className={`relative rounded-2xl border px-3.5 py-3.5 transition-all ${randomOptions.symbols ? 'border-primary/45 bg-primary-soft/50 shadow-[0_2px_10px_-4px_rgba(67,56,202,0.2)]' : 'border-line bg-surface-muted/35 hover:border-line-strong'}`}>
-                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 rounded-md border border-line/80 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">#!</span>
+                <div className={`relative rounded-sm border px-3.5 py-3.5 transition-colors ${randomOptions.symbols ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
+                  <span aria-hidden className="pointer-events-none absolute right-3 top-3 border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">#!</span>
                   <Checkbox label={g.symbols} hint="!@#$%^&*…" checked={randomOptions.symbols} onChange={(symbols) => random({ symbols })} />
                 </div>
               </div>
             </Group>
             <details className="group border-t border-line pt-4">
-              <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 text-sm font-medium text-fg [&::-webkit-details-marker]:hidden">
-                <ChevronRight className="size-4 text-muted transition-transform group-open:rotate-90" aria-hidden />
+              <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 text-[13px] font-medium text-fg hover:text-primary [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="size-4 text-primary transition-transform group-open:rotate-90" aria-hidden />
                 {g.advanced}
               </summary>
               <div className="mt-4 grid gap-5 lg:grid-cols-2">
@@ -455,13 +463,13 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
             </div>
             <Group title={g.extras}>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${passphraseOptions.capitalize ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
+                <div className={`rounded-sm border px-3.5 py-3 transition-colors ${passphraseOptions.capitalize ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
                   <Checkbox label={g.capitalize} checked={passphraseOptions.capitalize} onChange={(capitalize) => passphrase({ capitalize })} />
                 </div>
-                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${passphraseOptions.addNumber ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
+                <div className={`rounded-sm border px-3.5 py-3 transition-colors ${passphraseOptions.addNumber ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
                   <Checkbox label={g.addNumber} hint="100–999" checked={passphraseOptions.addNumber} onChange={(addNumber) => passphrase({ addNumber })} />
                 </div>
-                <div className={`rounded-2xl border px-3.5 py-3 transition-colors ${passphraseOptions.addSymbol ? 'border-primary/40 bg-primary-soft/45' : 'border-line bg-surface-muted/40 hover:border-line-strong'}`}>
+                <div className={`rounded-sm border px-3.5 py-3 transition-colors ${passphraseOptions.addSymbol ? 'border-primary bg-primary-soft' : 'border-line bg-bg hover:border-line-strong'}`}>
                   <Checkbox label={g.addSymbol} hint="!@#$%&*" checked={passphraseOptions.addSymbol} onChange={(addSymbol) => passphrase({ addSymbol })} />
                 </div>
               </div>
@@ -486,28 +494,31 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4">
           <div className="flex items-center gap-2">
-            <label htmlFor="output-format" className="text-sm text-muted">{g.outputFormat}</label>
+            <label htmlFor="output-format" className="text-[13px] text-muted">{g.outputFormat}</label>
             <Select id="output-format" value={format} onChange={(e) => setFormat(e.target.value as OutputFormat)} className="w-auto!">
               {(Object.keys(g.formats) as OutputFormat[]).map((value) => (
                 <option key={value} value={value}>{g.formats[value]}</option>
               ))}
             </Select>
           </div>
-          <Link href={href('/toplu-parola')} className="text-sm font-medium text-primary-soft-fg hover:underline underline-offset-4">
-            {g.bulkLink}
+          <Link href={href('/toplu-parola')} className="text-[13px] font-medium text-primary-soft-fg hover:underline underline-offset-4">
+            {g.bulkLink} <span aria-hidden>→</span>
           </Link>
         </div>
       </section>
 
       <details className={`group ${panelClass} px-5 py-3.5 sm:px-6`}>
-        <summary className="flex cursor-pointer select-none list-none items-center justify-between text-sm font-medium text-fg [&::-webkit-details-marker]:hidden">
-          {g.codeTitle}
+        <summary className="flex cursor-pointer select-none list-none items-center justify-between text-[13px] font-medium text-fg hover:text-primary [&::-webkit-details-marker]:hidden">
+          <span>
+            <span aria-hidden className="text-primary">{'</> '}</span>
+            {g.codeTitle}
+          </span>
           <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <div className="mt-3.5 space-y-3 pb-1">
           <Segmented size="sm" label={g.codeLanguage} value={snippetLanguage} options={SNIPPET_LANGUAGES} onChange={setSnippetLanguage} />
           <OutputBlock label={g.code} value={password ? buildSnippet(snippetLanguage, password, lang) : ''} rows={3} />
-          <p className="text-[13px] text-muted">{g.codeNote}</p>
+          <p className="text-[12px] text-muted">{g.codeNote}</p>
         </div>
       </details>
     </div>

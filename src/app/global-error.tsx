@@ -11,12 +11,15 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="tr">
+    <html lang="tr" className="dark">
       <body className="min-h-screen flex flex-col items-center justify-center bg-bg text-fg px-4 font-sans antialiased">
         <div className="max-w-md w-full text-center space-y-6">
           <div className="space-y-2">
-            <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-rose-500 to-orange-500">
-              Hata
+            <p aria-hidden className="text-[12px] text-subtle">
+              <span className="text-primary">$</span> parola <span className="text-danger">→ exit 1</span>
+            </p>
+            <h1 className="text-5xl sm:text-6xl font-bold tracking-tighter text-danger">
+              Hata<span aria-hidden className="term-cursor" />
             </h1>
             <p className="text-sm font-mono text-muted uppercase tracking-widest">
               Beklenmeyen Bir Sorun Oluştu
@@ -28,7 +31,7 @@ export default function GlobalError({
           </p>
 
           {process.env.NODE_ENV === 'development' && error?.message && (
-            <pre className="text-xs text-left bg-surface-muted border border-line rounded-xl p-3 overflow-auto max-h-40 font-mono text-danger">
+            <pre className="text-xs text-left bg-surface-muted border border-line rounded-sm p-3 overflow-auto max-h-40 font-mono text-danger">
               {error.message}
             </pre>
           )}
@@ -36,14 +39,14 @@ export default function GlobalError({
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={reset}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-fg hover:bg-primary-hover transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-sm font-semibold bg-primary text-primary-fg hover:bg-primary-hover transition-colors shadow-sm cursor-pointer"
             >
               <span>↻</span>
               <span>Tekrar Dene</span>
             </button>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-surface text-fg border border-line-strong hover:bg-surface-muted transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-sm font-semibold bg-surface text-fg border border-line-strong hover:bg-surface-muted transition-colors"
             >
               <span>←</span>
               <span>Ana Sayfaya Dön</span>

@@ -3,7 +3,6 @@ import { navCategories,searchTools,toolHref } from '@/components/shell/nav-data'
 import { useLocale } from '@/lib/i18n';
 import { toolText } from '@/lib/i18n/catalog';
 import { radioGroupKeyDown,selectedClass } from '@/components/ui/form';
-import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo,useState } from 'react';
 
@@ -25,14 +24,14 @@ export function ToolCatalog() {
     <div className="space-y-6">
       <div className="space-y-3">
         <div className="relative max-w-xl">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-primary" aria-hidden>$</span>
           <input
             type="search"
             aria-label={t.catalog.searchLabel}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.catalog.searchPlaceholder}
-            className="h-11 w-full rounded-2xl border border-line-strong bg-surface pl-10 pr-4 text-sm text-fg shadow-[0_1px_2px_rgba(11,15,25,0.04)] placeholder:text-subtle transition-[border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+            className="h-11 w-full rounded-sm border border-line-strong bg-bg pl-8 pr-4 text-sm text-fg caret-primary placeholder:text-subtle transition-[border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
         {/* Always one horizontally scrollable row, so the filters never take two lines; the right edge fades out to hint at more. */}
@@ -50,10 +49,10 @@ export function ToolCatalog() {
               aria-checked={category === c.key}
               tabIndex={category === c.key ? 0 : -1}
               onClick={() => setCategory(c.key)}
-              className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] cursor-pointer transition-all ${
+              className={`shrink-0 snap-start whitespace-nowrap rounded-sm border px-3 py-1.5 text-[13px] cursor-pointer transition-all ${
                 category === c.key
                   ? selectedClass
-                  : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg'
+                  : 'border-line bg-surface text-muted hover:border-primary hover:text-primary'
               }`}
             >
               {c.label}
@@ -69,15 +68,18 @@ export function ToolCatalog() {
         groups.map((group) => (
           <section key={group.key} aria-labelledby={`cat-${group.key}`} className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-1">
-              <h2 id={`cat-${group.key}`} className="text-sm font-semibold tracking-[-0.01em] text-fg">{group.label}</h2>
+              <div className="flex items-baseline">
+                <span aria-hidden className="text-[13px] font-semibold text-primary">./</span>
+                <h2 id={`cat-${group.key}`} className="text-[13px] font-semibold text-fg">{group.label}</h2>
+              </div>
               <span className="font-mono text-xs tabular-nums text-subtle">{group.tools.length}</span>
             </div>
-            <ul className="vault-card divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+            <ul className="term-card divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface">
               {group.tools.map((tool) => (
                 <li key={tool.id}>
-                  <Link href={href(toolHref(tool))} className="group flex flex-col gap-0.5 px-5 py-3.5 transition-colors hover:bg-primary-soft/35 sm:flex-row sm:items-baseline sm:gap-4">
-                    <span className="shrink-0 text-sm font-medium text-fg transition-colors group-hover:text-primary-soft-fg sm:w-72">{toolText(tool, lang).name}</span>
-                    <span className="min-w-0 text-[13px] text-muted">{toolText(tool, lang).description}</span>
+                  <Link href={href(toolHref(tool))} className="group flex flex-col gap-0.5 border-l-2 border-transparent px-5 py-3.5 transition-colors hover:border-primary hover:bg-primary-soft sm:flex-row sm:items-baseline sm:gap-4">
+                    <span className="shrink-0 text-[13px] font-medium text-fg transition-colors group-hover:text-primary-soft-fg sm:w-72">{toolText(tool, lang).name}</span>
+                    <span className="font-prose min-w-0 text-[13px] text-muted">{toolText(tool, lang).description}</span>
                   </Link>
                 </li>
               ))}
