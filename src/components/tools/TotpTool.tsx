@@ -118,14 +118,14 @@ export function TotpTool() {
       {error && <Notice tone="error">{error}</Notice>}
 
       {active && code && (
-        <section aria-label={t.totp.code} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-bg/80 px-5 py-4 dark:bg-black/35">
+        <section aria-label={t.totp.code} className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-line bg-bg/80 px-5 py-4 dark:bg-black/35">
           <div>
             <output aria-live="polite" className="font-mono text-3xl font-semibold tracking-[0.2em] text-fg tabular-nums sm:text-4xl">
               {code.slice(0, 3)} {code.slice(3)}
             </output>
             <div className="mt-2.5 flex items-center gap-2.5 text-[13px] text-muted">
-              <span className="h-1.5 w-36 overflow-hidden rounded-full bg-line" aria-hidden>
-                <span className={`block h-full rounded-full transition-all ${remaining <= 5 ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${(remaining / STEP) * 100}%` }} />
+              <span className="h-1.5 w-36 overflow-hidden bg-line" aria-hidden>
+                <span className={`block h-full transition-all ${remaining <= 5 ? 'bg-warning' : 'bg-primary'}`} style={{ width: `${(remaining / STEP) * 100}%` }} />
               </span>
               <span className="tabular-nums font-medium">{t.totp.remaining(remaining)}</span>
             </div>

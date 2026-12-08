@@ -39,7 +39,7 @@ function HighlightedJson({ value }: { value: unknown }) {
     const index = match.index ?? 0;
     if (index > last) nodes.push(json.slice(last, index));
     const [token, str, colon, literal] = match;
-    const cls = str ? (colon ? 'text-fg font-medium' : 'text-emerald-800 dark:text-emerald-300') : literal ? 'text-violet-700 dark:text-violet-300' : 'text-blue-800 dark:text-blue-300';
+    const cls = str ? (colon ? 'text-fg font-medium' : 'text-primary') : literal ? 'text-accent' : 'text-blue-800 dark:text-blue-300';
     nodes.push(<span key={index} className={cls}>{str ?? token}</span>);
     if (colon) nodes.push(colon);
     last = index + token.length;
@@ -50,7 +50,7 @@ function HighlightedJson({ value }: { value: unknown }) {
 
 function Section({ title, aside, copy, children }: { title: string; aside?: ReactNode; copy: string; children: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-line">
+    <section className="overflow-hidden rounded-sm border border-line">
       <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted/50 px-4 py-2.5">
         <h3 className="text-sm font-medium text-fg">
           {title} {aside && <span className="font-normal text-muted">· {aside}</span>}

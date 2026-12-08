@@ -1,3 +1,4 @@
+import { BRAND, brandGlyph } from '@/lib/brand-glyph';
 import { ImageResponse } from 'next/og';
 
 type VariantConfig = {
@@ -49,26 +50,11 @@ export async function GET(
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: isMono
-            ? 'transparent'
-            : kind === 'maskable'
-              ? '#0f172a'
-              : 'linear-gradient(180deg, #1e293b, #020617)',
-          borderRadius: kind === 'any' ? Math.round(size * 0.18) : 0,
+          background: isMono ? 'transparent' : BRAND.tile,
+          borderRadius: kind === 'any' ? Math.round(size * 0.12) : 0,
         }}
       >
-        <svg width={glyphSize} height={glyphSize} viewBox="0 0 20 20">
-          <circle cx="5" cy="10" r="1.9" fill={isMono ? '#000000' : '#ffffff'} />
-          <circle cx="10" cy="10" r="1.9" fill={isMono ? '#000000' : '#ffffff'} />
-          <rect
-            x="13.4"
-            y="5.5"
-            width="1.8"
-            height="9"
-            rx="0.9"
-            fill={isMono ? '#000000' : '#60a5fa'}
-          />
-        </svg>
+        {brandGlyph(glyphSize, isMono ? { prompt: '#000000', caret: '#000000' } : BRAND)}
       </div>
     ),
     { width: size, height: size },

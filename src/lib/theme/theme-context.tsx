@@ -14,7 +14,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = usePreference<Theme>('parola_theme', 'light', ['light', 'dark']);
+  const [theme, setTheme] = usePreference<Theme>('parola_theme', 'dark', ['light', 'dark']);
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';

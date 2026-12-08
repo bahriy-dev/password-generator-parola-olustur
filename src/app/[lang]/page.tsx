@@ -8,18 +8,18 @@ import { localizePath } from '@/lib/i18n/routing';
 import { pageLang, type LangParams } from '@/lib/i18n/server';
 import { UI } from '@/lib/i18n/ui';
 import { JsonLd, localeUrl, pageMetadata, SITE_NAME, webApplicationLd } from '@/lib/seo';
-import { ArrowRight, Code2, Cpu, Fingerprint, Hash, KeyRound, Lock, Shield, ShieldCheck, Ticket, Wrench } from 'lucide-react';
+import { ArrowRight, Fingerprint, Hash, KeyRound, Lock, Shield, Ticket, Wrench } from 'lucide-react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import type { ToolCategoryKey } from '@/lib/tools-registry';
 
-const CATEGORY_STYLE: Record<ToolCategoryKey, { icon: typeof KeyRound; badge: string; glow: string }> = {
-  password: { icon: KeyRound, badge: 'border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300', glow: 'via-indigo-500/45' },
-  kdf: { icon: Shield, badge: 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300', glow: 'via-violet-500/45' },
-  hash: { icon: Hash, badge: 'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300', glow: 'via-sky-500/45' },
-  jwt: { icon: Ticket, badge: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300', glow: 'via-emerald-500/45' },
-  crypto: { icon: Lock, badge: 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300', glow: 'via-amber-500/45' },
-  keys: { icon: Fingerprint, badge: 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300', glow: 'via-rose-500/45' },
+const CATEGORY_ICON: Record<ToolCategoryKey, typeof KeyRound> = {
+  password: KeyRound,
+  kdf: Shield,
+  hash: Hash,
+  jwt: Ticket,
+  crypto: Lock,
+  keys: Fingerprint,
 };
 
 export async function generateMetadata({ params }: LangParams): Promise<Metadata> {
@@ -45,15 +45,16 @@ export default async function Home({ params }: LangParams) {
       />
       <Generator
         heading={
-          <header className="mx-auto max-w-3xl space-y-4 pt-2 text-left sm:pt-4 sm:text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3.5 py-1 text-xs font-medium text-muted shadow-[0_1px_2px_rgba(11,15,25,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <span className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" aria-hidden />
-              <span>Web Crypto CSPRNG · {lang === 'en' ? 'Client-Side · Zero Server Storage' : 'Tarayıcı İçi · Sunucusuz'}</span>
-            </div>
-            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-fg sm:text-[2.65rem] sm:leading-[1.1]">
-              {t.pages.home.heading}
+          <header className="space-y-5 pt-2 sm:pt-6">
+            <p className="inline-flex items-center gap-2 rounded-sm border border-line bg-surface px-3 py-1 text-[11px] text-muted">
+              <span className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--glow)] motion-safe:animate-pulse" aria-hidden />
+              <span>Web Crypto CSPRNG · {lang === 'en' ? 'client-side · zero server storage' : 'tarayıcı içi · sunucusuz'}</span>
+            </p>
+            <h1 className="max-w-3xl text-[1.9rem] font-bold leading-[1.12] tracking-[-0.05em] text-fg sm:text-[2.6rem]">
+              <span aria-hidden className="term-glow mr-1 text-primary">&gt;</span> {t.pages.home.heading}
+              <span aria-hidden className="term-cursor" />
             </h1>
-            <p className="mx-auto max-w-2xl text-[15px] leading-relaxed text-muted sm:text-base">
+            <p className="max-w-2xl text-[14px] leading-relaxed text-muted sm:text-[15px]">
               {t.pages.home.lead}
             </p>
           </header>
@@ -61,48 +62,41 @@ export default async function Home({ params }: LangParams) {
       />
 
       <div className="mx-auto max-w-4xl space-y-12">
-        {/* Factual technical guarantees strip */}
-        <section aria-label={lang === 'en' ? 'Technical highlights' : 'Teknik özellikler'} className="grid gap-3 sm:grid-cols-3">
+        {/* Factual technical guarantees, written as a passing self-check. */}
+        <section aria-label={lang === 'en' ? 'Technical highlights' : 'Teknik özellikler'} className="grid divide-y divide-line rounded-sm border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[
             {
-              icon: ShieldCheck,
-              title: lang === 'en' ? 'Web Crypto CSPRNG' : 'Web Crypto CSPRNG',
+              title: 'Web Crypto CSPRNG',
               desc: lang === 'en' ? 'Rejection sampling with zero modulo bias.' : 'Modulo sapmasız kriptografik rastgelelik.',
             },
             {
-              icon: Cpu,
               title: lang === 'en' ? 'Isolated Web Worker' : 'İzole Web Worker',
               desc: lang === 'en' ? 'Argon2, scrypt & hashes never block the UI.' : 'Argon2, scrypt ve hash işlemleri arayüzü kilitlemez.',
             },
             {
-              icon: Code2,
               title: lang === 'en' ? 'Open Source · MIT' : 'Açık Kaynak · MIT',
               desc: lang === 'en' ? 'Self-hosted fonts, verifiable source code.' : 'Kendi barındırılan fontlar, doğrulanabilir kaynak kod.',
             },
-          ].map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div key={pillar.title} className="flex items-start gap-3 rounded-2xl border border-line/90 bg-surface/80 px-4 py-3.5 backdrop-blur-sm dark:bg-surface/65">
-                <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-muted/80 text-primary-soft-fg">
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-fg">{pillar.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted">{pillar.desc}</p>
-                </div>
-              </div>
-            );
-          })}
+          ].map((pillar) => (
+            <div key={pillar.title} className="px-4 py-3.5">
+              <p className="text-[13px] font-semibold text-fg">
+                <span aria-hidden className="mr-1.5 text-primary">[ok]</span>
+                {pillar.title}
+              </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted">{pillar.desc}</p>
+            </div>
+          ))}
         </section>
 
         <section aria-labelledby="tools-overview" className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="tools-overview" className="text-lg font-semibold tracking-[-0.02em] text-fg">
+            <h2 id="tools-overview" className="text-lg font-bold tracking-[-0.03em] text-fg">
+              <span aria-hidden className="text-primary">## </span>
               {t.pages.home.suiteTitle}
             </h2>
             <Link
               href={localizePath('/araclar', lang)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-primary-soft-fg shadow-[0_1px_2px_rgba(11,15,25,0.03)] transition-all hover:border-line-strong hover:bg-surface-muted dark:shadow-none"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 text-[12px] font-medium text-primary-soft-fg transition-colors hover:border-primary hover:bg-primary-soft"
             >
               <span>{t.pages.home.suiteAllTools}</span>
               <ArrowRight className="size-3.5" aria-hidden />
@@ -110,38 +104,36 @@ export default async function Home({ params }: LangParams) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((cat) => {
-              const style = CATEGORY_STYLE[cat.key] ?? { icon: Wrench, badge: 'border-primary/20 bg-primary-soft text-primary-soft-fg', glow: 'via-primary/40' };
-              const Icon = style.icon;
+              const Icon = CATEGORY_ICON[cat.key] ?? Wrench;
+              const shown = cat.tools.slice(0, 3);
               return (
                 <div
                   key={cat.key}
-                  className="vault-card group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong"
+                  className="term-card group flex flex-col rounded-sm border border-line bg-surface p-5 transition-colors hover:border-primary/60"
                 >
-                  <div className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${style.glow} to-transparent opacity-60 transition-opacity group-hover:opacity-100`} aria-hidden />
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-flex size-9 items-center justify-center rounded-xl border ${style.badge}`}>
-                        <Icon className="size-4" aria-hidden />
-                      </span>
-                      <span className="rounded-full border border-line bg-surface-muted/85 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-muted">
-                        {cat.tools.length}
-                      </span>
-                    </div>
-                    <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-fg">{cat.label}</h3>
-                    <ul className="divide-y divide-line/60 pt-0.5">
-                      {cat.tools.slice(0, 3).map((tool) => (
-                        <li key={tool.id}>
-                          <Link
-                            href={localizePath(toolHref(tool), lang)}
-                            className="group/link flex items-center justify-between gap-2 py-1.5 text-[13px] text-muted transition-colors hover:text-fg"
-                          >
-                            <span className="truncate">{toolText(tool, lang).name}</span>
-                            <ArrowRight className="size-3 shrink-0 text-primary-soft-fg opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:opacity-100" aria-hidden />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-fg">
+                      <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+                      <span className="truncate">{cat.label}</span>
+                      <span aria-hidden className="text-subtle">/</span>
+                    </h3>
+                    <span className="font-mono text-[11px] tabular-nums text-subtle">
+                      {cat.tools.length}
+                    </span>
                   </div>
+                  <ul className="mt-3 space-y-0.5">
+                    {shown.map((tool, index) => (
+                      <li key={tool.id}>
+                        <Link
+                          href={localizePath(toolHref(tool), lang)}
+                          className="group/link flex items-center gap-2 py-1 text-[12px] text-muted transition-colors hover:text-primary"
+                        >
+                          <span aria-hidden className="text-line-strong group-hover/link:text-primary">{index === shown.length - 1 ? '└─' : '├─'}</span>
+                          <span className="truncate">{toolText(tool, lang).name}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               );
             })}

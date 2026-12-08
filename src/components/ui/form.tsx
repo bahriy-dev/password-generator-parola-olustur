@@ -8,25 +8,25 @@ import { cloneElement, forwardRef, isValidElement, useEffect, useId, useImperati
 // Shared form vocabulary: every tool composes these so spacing, focus, and typography stay consistent.
 
 const control =
-  'w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-sm text-fg shadow-[inset_0_1px_2px_rgba(11,15,25,0.03)] placeholder:text-subtle transition-[border-color,box-shadow,background-color] hover:border-subtle focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 focus-visible:outline-none disabled:opacity-60';
+  'w-full rounded-sm border border-line-strong bg-bg px-3 py-2 font-mono text-sm text-fg caret-primary placeholder:text-subtle transition-[border-color,box-shadow] hover:border-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus-visible:outline-none disabled:opacity-60';
 
 export const controlClass = control;
 
 /** Selected state for toggle chips (presets, filters). */
-export const selectedClass = 'border-primary/40 bg-primary-soft text-primary-soft-fg font-medium shadow-[0_1px_2px_rgba(67,56,202,0.08)]';
+export const selectedClass = 'border-primary bg-primary-soft text-primary-soft-fg font-medium';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-gradient-to-b from-primary to-primary-hover text-primary-fg shadow-[0_1px_2px_rgba(67,56,202,0.4),0_6px_18px_-6px_rgba(79,70,229,0.55),inset_0_1px_0_rgba(255,255,255,0.24)] hover:brightness-110 hover:shadow-[0_2px_4px_rgba(67,56,202,0.45),0_10px_24px_-6px_rgba(79,70,229,0.65),inset_0_1px_0_rgba(255,255,255,0.28)]',
-  secondary: 'border border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(11,15,25,0.05)] hover:border-subtle hover:bg-surface-muted/85 dark:bg-surface-muted/65 dark:hover:bg-surface-muted dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]',
-  ghost: 'text-muted hover:bg-surface-muted hover:text-fg',
+  primary: 'border border-primary bg-primary text-primary-fg font-semibold hover:border-primary-hover hover:bg-primary-hover dark:shadow-[0_0_20px_-6px_var(--glow)]',
+  secondary: 'border border-line-strong bg-transparent text-fg hover:border-primary hover:text-primary',
+  ghost: 'text-muted hover:bg-surface-muted hover:text-primary',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'sm' | 'md' }>(
   function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', disabled, ...props }, ref) {
     // Before hydration a submit button would post the form natively and reload the page, losing what was typed.
     const hydrated = useHydrated();
-    const sizing = size === 'sm' ? 'h-8 px-2.5 text-[13px] gap-1.5 rounded-lg' : 'h-10 px-4 text-sm gap-2 rounded-xl';
+    const sizing = size === 'sm' ? 'h-8 px-2.5 text-[12px] gap-1.5 rounded-sm' : 'h-10 px-4 text-[13px] gap-2 rounded-sm';
     return (
       <button
         ref={ref}
@@ -48,7 +48,7 @@ export function Field({ label, hint, error, children, htmlFor, className = '' }:
       : children;
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-fg">
+      <label htmlFor={htmlFor} className="block text-[13px] font-medium text-fg">
         {label}
       </label>
       {controlNode}
@@ -95,7 +95,7 @@ export function Checkbox({ label, hint, checked, onChange, disabled }: { label: 
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-5 shrink-0 rounded border-line-strong accent-indigo-600 dark:accent-indigo-500 cursor-pointer sm:size-4"
+        className="mt-0.5 size-5 shrink-0 rounded-none border-line-strong accent-primary cursor-pointer sm:size-4"
       />
       <label htmlFor={id} className="cursor-pointer select-none text-sm leading-snug text-fg">
         {label}
@@ -128,7 +128,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
   const values = options.map((o) => o.value);
   const focusable = values.includes(value) ? value : values[0];
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-line bg-surface-muted/85 p-1 shadow-[inset_0_1px_2px_rgba(11,15,25,0.05)] dark:bg-surface-muted/75 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]">
+    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-1 rounded-sm border border-line bg-surface p-1">
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -139,9 +139,9 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
             aria-checked={active}
             tabIndex={option.value === focusable ? 0 : -1}
             onClick={() => onChange(option.value)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl font-medium transition-all cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2 text-sm'} ${active
-                ? 'bg-surface text-fg shadow-[0_1px_3px_rgba(11,15,25,0.1),0_4px_12px_-4px_rgba(11,15,25,0.12)] dark:bg-[#1a2234] dark:text-white dark:ring-1 dark:ring-white/12 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-                : 'text-muted hover:text-fg'
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm font-medium transition-colors cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]'} ${active
+                ? 'bg-primary text-primary-fg dark:shadow-[0_0_16px_-6px_var(--glow)]'
+                : 'text-muted hover:bg-surface-muted hover:text-primary'
               }`}
           >
             {option.label}
@@ -196,11 +196,12 @@ export function OutputBlock({ label, value, rows, actions }: { label: string; va
   const id = useId();
   const lineCount = rows ?? Math.min(12, Math.max(2, value.split('\n').length + Math.floor(value.length / 90)));
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted/50 px-4 py-2">
-        <label htmlFor={id} className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
-          {label}
-        </label>
+    <div className="overflow-hidden rounded-sm border border-line bg-surface">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted px-3 py-1.5">
+        <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <span aria-hidden className="text-primary">&gt;</span>
+          <label htmlFor={id} className="truncate">{label}</label>
+        </span>
         <div className="flex items-center gap-1.5">
           {actions}
           <CopyButton value={value} />
@@ -212,23 +213,23 @@ export function OutputBlock({ label, value, rows, actions }: { label: string; va
         rows={lineCount}
         value={value}
         onFocus={(e) => e.currentTarget.select()}
-        className="w-full resize-y bg-bg/75 px-4 py-3 font-mono text-[13px] leading-relaxed text-fg break-all focus:outline-none dark:bg-black/35"
+        className="w-full resize-y bg-bg px-3.5 py-3 font-mono text-[13px] leading-relaxed text-fg break-all focus:outline-none"
       />
     </div>
   );
 }
 
 const NOTICE_TONES = {
-  info: { box: 'border-line bg-surface-muted/60 text-fg', icon: Info, iconClass: 'text-muted' },
-  warning: { box: 'border-amber-300/70 dark:border-amber-800/60 bg-warning-soft text-warning', icon: AlertTriangle, iconClass: 'text-warning' },
-  error: { box: 'border-red-300/70 dark:border-red-800/60 bg-danger-soft text-danger', icon: XCircle, iconClass: 'text-danger' },
-  success: { box: 'border-emerald-300/70 dark:border-emerald-800/60 bg-success-soft text-success', icon: CheckCircle2, iconClass: 'text-success' },
+  info: { box: 'border-line border-l-primary bg-surface text-fg', icon: Info, iconClass: 'text-primary' },
+  warning: { box: 'border-warning/40 border-l-warning bg-warning-soft text-warning', icon: AlertTriangle, iconClass: 'text-warning' },
+  error: { box: 'border-danger/40 border-l-danger bg-danger-soft text-danger', icon: XCircle, iconClass: 'text-danger' },
+  success: { box: 'border-success/40 border-l-success bg-success-soft text-success', icon: CheckCircle2, iconClass: 'text-success' },
 };
 
 export function Notice({ tone = 'info', children, role }: { tone?: 'info' | 'warning' | 'error' | 'success'; children: ReactNode; role?: 'status' | 'alert' }) {
   const { box, icon: Icon, iconClass } = NOTICE_TONES[tone];
   return (
-    <div role={role ?? (tone === 'error' ? 'alert' : undefined)} className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-relaxed ${box}`}>
+    <div role={role ?? (tone === 'error' ? 'alert' : undefined)} className={`flex items-start gap-2.5 rounded-sm border border-l-2 px-3.5 py-3 text-[13px] leading-relaxed ${box}`}>
       <Icon className={`mt-0.5 size-4 shrink-0 ${iconClass}`} aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>
@@ -238,7 +239,7 @@ export function Notice({ tone = 'info', children, role }: { tone?: 'info' | 'war
 /** Keyboard key hint, e.g. <Kbd>R</Kbd>. */
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-line-strong bg-surface px-1.5 font-sans text-[11px] font-medium text-muted shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-line-strong bg-bg px-1.5 font-mono text-[11px] font-semibold text-fg">
       {children}
     </kbd>
   );
@@ -247,9 +248,12 @@ export function Kbd({ children }: { children: ReactNode }) {
 /** Page-level heading block shared by every route: one H1, optional lead paragraph and meta row. */
 export function PageHeader({ title, description, meta }: { title: ReactNode; description?: ReactNode; meta?: ReactNode }) {
   return (
-    <header className="space-y-2.5">
-      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-fg sm:text-[2rem] sm:leading-[1.15]">{title}</h1>
-      {description && <p className="max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p>}
+    <header className="space-y-3">
+      <h1 className="text-2xl font-bold tracking-[-0.04em] text-fg sm:text-[2rem] sm:leading-[1.15]">
+        <span aria-hidden className="term-glow mr-2 text-primary">&gt;</span>
+        {title}
+      </h1>
+      {description && <p className="max-w-2xl text-[14px] leading-relaxed text-muted">{description}</p>}
       {meta && <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px] text-muted">{meta}</div>}
     </header>
   );
@@ -258,7 +262,7 @@ export function PageHeader({ title, description, meta }: { title: ReactNode; des
 /** Small neutral label, e.g. the standard a tool implements. */
 export function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-line bg-surface-muted/85 px-3 py-1 font-mono text-xs font-medium text-muted">
+    <span className="inline-flex items-center rounded-sm border border-primary/40 bg-primary-soft px-2.5 py-0.5 font-mono text-xs font-medium text-primary-soft-fg">
       {children}
     </span>
   );
@@ -266,7 +270,7 @@ export function Badge({ children }: { children: ReactNode }) {
 
 /** Raised surface for a tool or settings group. */
 export const panelClass =
-  'vault-card rounded-3xl border border-line bg-surface';
+  'term-card rounded-sm border border-line bg-surface';
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={`${panelClass} ${className}`}>{children}</section>;

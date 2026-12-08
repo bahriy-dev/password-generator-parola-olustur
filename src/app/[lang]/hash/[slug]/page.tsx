@@ -84,8 +84,8 @@ export default async function AlgorithmPage({ params }: Props) {
       </Panel>
 
       <section aria-labelledby="specs" className="space-y-3">
-        <h2 id="specs" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.specs}</h2>
-        <dl className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none text-sm">
+        <h2 id="specs" className="text-lg font-bold tracking-[-0.03em] text-fg"><span aria-hidden className="text-primary">## </span>{t.hashPage.specs}</h2>
+        <dl className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface dark:shadow-none text-sm">
           {facts.map(([label, value]) => (
             <div key={label} className="grid grid-cols-1 gap-0.5 px-4 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
               <dt className="text-muted">{label}</dt>
@@ -99,11 +99,11 @@ export default async function AlgorithmPage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="same-category" className="space-y-3">
-          <h2 id="same-category" className="text-lg font-semibold tracking-[-0.01em] text-fg">{t.hashPage.sameCategory}</h2>
+          <h2 id="same-category" className="text-lg font-bold tracking-[-0.03em] text-fg"><span aria-hidden className="text-primary">## </span>{t.hashPage.sameCategory}</h2>
           <ul className="flex flex-wrap gap-1.5">
             {related.map((rel) => (
               <li key={rel.slug}>
-                <Link href={localizePath(`/hash/${rel.slug}`, lang)} className="inline-flex rounded-lg border border-line bg-surface px-2.5 py-1 text-[13px] text-muted transition-colors hover:border-primary/40 hover:text-primary-soft-fg">
+                <Link href={localizePath(`/hash/${rel.slug}`, lang)} className="inline-flex rounded-sm border border-line bg-surface px-2.5 py-1 text-[13px] text-muted transition-colors hover:border-primary/40 hover:text-primary-soft-fg">
                   {rel.name}
                 </Link>
               </li>

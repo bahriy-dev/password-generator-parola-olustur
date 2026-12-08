@@ -10,7 +10,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 // Same column as every other page so headings line up when moving between routes.
-const prose = 'mx-auto max-w-4xl space-y-8 text-[15px] leading-[1.7] text-muted';
+const prose = 'font-prose mx-auto max-w-4xl space-y-8 text-[15px] leading-[1.7] text-muted';
 const link = 'font-medium text-primary-soft-fg underline decoration-primary/30 underline-offset-[3px] hover:decoration-current';
 
 export function FaqContent() {

@@ -10,19 +10,21 @@ import { OPEN_CONSENT_EVENT } from './ConsentBanner';
 import { openReportDialog } from './ReportDialog';
 
 const REPOSITORY = 'https://github.com/bahriy-dev/password-generator-parola-olustur';
-const link = 'transition-colors hover:text-fg';
+const link = 'transition-colors hover:text-primary';
 
-/** Architectural footer with brand mark and essential links. */
+/** Status-line footer: brand, exit code and essential links. */
 export function SiteFooter() {
   const { t, href } = useLocale();
   return (
-    <footer className="mt-20 border-t border-line/80 bg-surface/65 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-site flex-col gap-4 px-4 py-7 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="mt-20 border-t border-line bg-surface">
+      <div className="mx-auto flex max-w-site flex-col gap-4 px-4 py-6 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <BrandLogo />
-          <span className="hidden h-3.5 w-px bg-line sm:inline-block" aria-hidden />
-          <p>
-            © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {SITE_NAME}
+          <p className="flex items-center gap-2">
+            <span aria-hidden className="border border-primary/40 px-1.5 py-px text-[11px] text-primary">exit 0</span>
+            <span>
+              © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {SITE_NAME}
+            </span>
           </p>
         </div>
         <nav aria-label={t.footer.label} className="flex flex-wrap items-center gap-x-5 gap-y-2">
