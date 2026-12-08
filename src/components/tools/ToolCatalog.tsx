@@ -68,10 +68,10 @@ export function ToolCatalog() {
         groups.map((group) => (
           <section key={group.key} aria-labelledby={`cat-${group.key}`} className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-1">
-              <h2 id={`cat-${group.key}`} className="text-[13px] font-semibold text-fg">
-                <span aria-hidden className="text-primary">./</span>
-                {group.label}
-              </h2>
+              <div className="flex items-baseline">
+                <span aria-hidden className="text-[13px] font-semibold text-primary">./</span>
+                <h2 id={`cat-${group.key}`} className="text-[13px] font-semibold text-fg">{group.label}</h2>
+              </div>
               <span className="font-mono text-xs tabular-nums text-subtle">{group.tools.length}</span>
             </div>
             <ul className="term-card divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface">

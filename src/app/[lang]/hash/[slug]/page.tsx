@@ -84,7 +84,7 @@ export default async function AlgorithmPage({ params }: Props) {
       </Panel>
 
       <section aria-labelledby="specs" className="space-y-3">
-        <h2 id="specs" className="text-lg font-bold tracking-[-0.03em] text-fg"><span aria-hidden className="text-primary">## </span>{t.hashPage.specs}</h2>
+        <div className="flex items-baseline gap-2"><span aria-hidden className="text-lg font-bold text-primary">##</span><h2 id="specs" className="text-lg font-bold tracking-[-0.03em] text-fg">{t.hashPage.specs}</h2></div>
         <dl className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface dark:shadow-none text-sm">
           {facts.map(([label, value]) => (
             <div key={label} className="grid grid-cols-1 gap-0.5 px-4 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
@@ -99,7 +99,7 @@ export default async function AlgorithmPage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="same-category" className="space-y-3">
-          <h2 id="same-category" className="text-lg font-bold tracking-[-0.03em] text-fg"><span aria-hidden className="text-primary">## </span>{t.hashPage.sameCategory}</h2>
+          <div className="flex items-baseline gap-2"><span aria-hidden className="text-lg font-bold text-primary">##</span><h2 id="same-category" className="text-lg font-bold tracking-[-0.03em] text-fg">{t.hashPage.sameCategory}</h2></div>
           <ul className="flex flex-wrap gap-1.5">
             {related.map((rel) => (
               <li key={rel.slug}>

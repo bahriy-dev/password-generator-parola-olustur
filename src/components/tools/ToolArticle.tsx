@@ -24,10 +24,10 @@ export function Collapsible({ title, children, headingLevel = 'h2' }: { title: s
   return (
     <details id={slugify(title)} className="group/item scroll-mt-20">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-surface-muted/60 sm:px-5 [&::-webkit-details-marker]:hidden">
-        <Heading className="font-mono text-[14px] font-semibold leading-snug text-fg">
-          <span aria-hidden className="mr-2 text-primary transition-transform">{'›'}</span>
-          {title}
-        </Heading>
+        <span className="flex items-baseline gap-2">
+          <span aria-hidden className="font-mono text-[14px] text-primary">›</span>
+          <Heading className="font-mono text-[14px] font-semibold leading-snug text-fg">{title}</Heading>
+        </span>
         <ChevronDown aria-hidden className="size-4 shrink-0 text-subtle transition-transform group-open/item:rotate-180 group-open/item:text-primary" />
       </summary>
       <div className="space-y-3.5 px-4 pb-5 pt-0.5 sm:px-5">{children}</div>

@@ -249,10 +249,10 @@ export function Kbd({ children }: { children: ReactNode }) {
 export function PageHeader({ title, description, meta }: { title: ReactNode; description?: ReactNode; meta?: ReactNode }) {
   return (
     <header className="space-y-3">
-      <h1 className="text-2xl font-bold tracking-[-0.04em] text-fg sm:text-[2rem] sm:leading-[1.15]">
-        <span aria-hidden className="term-glow mr-2 text-primary">&gt;</span>
-        {title}
-      </h1>
+      <div className="flex items-baseline gap-2.5">
+        <span aria-hidden className="term-glow shrink-0 text-2xl font-bold text-primary sm:text-[2rem]">&gt;</span>
+        <h1 className="text-2xl font-bold tracking-[-0.04em] text-fg sm:text-[2rem] sm:leading-[1.15]">{title}</h1>
+      </div>
       {description && <p className="max-w-2xl text-[14px] leading-relaxed text-muted">{description}</p>}
       {meta && <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px] text-muted">{meta}</div>}
     </header>

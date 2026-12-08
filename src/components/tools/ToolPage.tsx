@@ -37,10 +37,10 @@ export function RelatedTools({ tool, lang }: { tool: SecurityTool; lang: Locale 
   if (!related.length) return null;
   return (
     <section aria-labelledby="related" className="space-y-3.5">
-      <h2 id="related" className="text-lg font-bold tracking-[-0.03em] text-fg">
-        <span aria-hidden className="text-primary">## </span>
-        {UI[lang].toolPage.related}
-      </h2>
+      <div className="flex items-baseline gap-2">
+        <span aria-hidden className="text-lg font-bold text-primary">##</span>
+        <h2 id="related" className="text-lg font-bold tracking-[-0.03em] text-fg">{UI[lang].toolPage.related}</h2>
+      </div>
       <ul className="grid gap-2.5 sm:grid-cols-2">
         {related.map((t) => (
           <li key={t.id}>

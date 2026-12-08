@@ -32,10 +32,10 @@ export default async function HashHubPage({ params }: LangParams) {
         <MasterHashTool />
       </Panel>
       <section aria-labelledby="algorithms" className="space-y-4">
-        <h2 id="algorithms" className="text-lg font-bold tracking-[-0.03em] text-fg">
-          <span aria-hidden className="text-primary">## </span>
-          {t.hashPage.algorithms}
-        </h2>
+        <div className="flex items-baseline gap-2">
+          <span aria-hidden className="text-lg font-bold text-primary">##</span>
+          <h2 id="algorithms" className="text-lg font-bold tracking-[-0.03em] text-fg">{t.hashPage.algorithms}</h2>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {HASH_CATEGORIES.filter((c) => c.count > 0).map((category) => (
             <div key={category.key} className="term-card space-y-3 rounded-sm border border-line bg-surface p-5">

@@ -50,10 +50,13 @@ export default async function Home({ params }: LangParams) {
               <span className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--glow)] motion-safe:animate-pulse" aria-hidden />
               <span>Web Crypto CSPRNG · {lang === 'en' ? 'client-side · zero server storage' : 'tarayıcı içi · sunucusuz'}</span>
             </p>
-            <h1 className="max-w-3xl text-[1.9rem] font-bold leading-[1.12] tracking-[-0.05em] text-fg sm:text-[2.6rem]">
-              <span aria-hidden className="term-glow mr-1 text-primary">&gt;</span> {t.pages.home.heading}
-              <span aria-hidden className="term-cursor" />
-            </h1>
+            <div className="flex max-w-3xl items-baseline gap-3">
+              <span aria-hidden className="term-glow shrink-0 text-[1.9rem] font-bold text-primary sm:text-[2.6rem]">&gt;</span>
+              <h1 className="text-[1.9rem] font-bold leading-[1.12] tracking-[-0.05em] text-fg sm:text-[2.6rem]">
+                {t.pages.home.heading}
+                <span aria-hidden className="term-cursor" />
+              </h1>
+            </div>
             <p className="max-w-2xl text-[14px] leading-relaxed text-muted sm:text-[15px]">
               {t.pages.home.lead}
             </p>
@@ -90,10 +93,10 @@ export default async function Home({ params }: LangParams) {
 
         <section aria-labelledby="tools-overview" className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="tools-overview" className="text-lg font-bold tracking-[-0.03em] text-fg">
-              <span aria-hidden className="text-primary">## </span>
-              {t.pages.home.suiteTitle}
-            </h2>
+            <div className="flex items-baseline gap-2">
+              <span aria-hidden className="text-lg font-bold text-primary">##</span>
+              <h2 id="tools-overview" className="text-lg font-bold tracking-[-0.03em] text-fg">{t.pages.home.suiteTitle}</h2>
+            </div>
             <Link
               href={localizePath('/araclar', lang)}
               className="inline-flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 text-[12px] font-medium text-primary-soft-fg transition-colors hover:border-primary hover:bg-primary-soft"
@@ -112,11 +115,11 @@ export default async function Home({ params }: LangParams) {
                   className="term-card group flex flex-col rounded-sm border border-line bg-surface p-5 transition-colors hover:border-primary/60"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-fg">
+                    <div className="flex min-w-0 items-center gap-2">
                       <Icon className="size-4 shrink-0 text-primary" aria-hidden />
-                      <span className="truncate">{cat.label}</span>
+                      <h3 className="truncate text-[14px] font-semibold text-fg">{cat.label}</h3>
                       <span aria-hidden className="text-subtle">/</span>
-                    </h3>
+                    </div>
                     <span className="font-mono text-[11px] tabular-nums text-subtle">
                       {cat.tools.length}
                     </span>
