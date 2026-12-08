@@ -31,7 +31,7 @@ export function ToolCatalog() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.catalog.searchPlaceholder}
-            className="h-11 w-full rounded-sm border border-line-strong bg-bg pl-8 pr-4 text-sm text-fg caret-primary placeholder:text-subtle transition-[border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-11 w-full rounded-sm border border-line-strong bg-bg pl-8 pr-4 text-base text-fg caret-primary sm:text-sm placeholder:text-subtle transition-[border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
         {/* Always one horizontally scrollable row, so the filters never take two lines; the right edge fades out to hint at more. */}

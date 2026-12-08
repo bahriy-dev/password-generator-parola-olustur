@@ -308,33 +308,23 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
           </div>
         </div>
 
-        {/* Telemetry, written like program output. */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface px-4 py-3 text-[12px] text-muted sm:px-6">
-          <span className="flex items-center gap-2">
-            <span aria-hidden className="tracking-[-0.08em]">
-              <span className="text-subtle">[</span>
-              <span className={password ? strength.text : 'text-subtle'}>{'█'.repeat(password ? strength.filled * 3 : 0)}</span>
-              <span className="text-line-strong">{'░'.repeat(12 - (password ? strength.filled * 3 : 0))}</span>
-              <span className="text-subtle">]</span>
-            </span>
-            <span className={`font-semibold ${password ? strength.text : ''}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</span>
-          </span>
-          <span title={g.entropyTitle} className="inline-flex items-center gap-1.5">
-            <span className="font-semibold tabular-nums text-fg">{analysis.entropyBits}</span>
-            <span>{g.entropy}</span>
-          </span>
-          {analysis.searchSpaceText && analysis.searchSpaceText !== '0' && (
-            <span className="hidden font-mono text-muted md:inline">
-              <span aria-hidden>≈ </span>
-              <span className="text-fg">{analysis.searchSpaceText}</span>
-            </span>
-          )}
-          {mode === 'passphrase' && (
-            <span>{g.wordList(passphraseOptions.language === 'en' ? ENGLISH_WORDS.length : TURKISH_WORDS.length)}</span>
-          )}
-          <span className="ml-auto">
-            <span className="font-medium tabular-nums text-fg">{Array.from(displayed).length}</span> {g.characters} · {byteLength} {t.common.bytes}
-          </span>
+        {/* Telemetry: three aligned cells (strength, entropy, length), value on top and caption below. */}
+        <div className="grid grid-cols-3 divide-x divide-line border-t border-line bg-surface text-[12px]">
+          <div className="min-w-0 px-3 py-3 sm:px-6">
+            <p className={`truncate text-[13px] font-semibold ${password ? strength.text : 'text-subtle'}`}>{password ? g.strength[analysis.strengthLevel] : '—'}</p>
+            <p aria-hidden className="mt-1 truncate tracking-[-0.08em]">
+              <span className={password ? strength.text : 'text-subtle'}>{'█'.repeat(password ? strength.filled * 2 : 0)}</span>
+              <span className="text-line-strong">{'░'.repeat(8 - (password ? strength.filled * 2 : 0))}</span>
+            </p>
+          </div>
+          <div className="min-w-0 px-3 py-3 sm:px-6" title={g.entropyTitle}>
+            <p className="truncate text-[13px] font-semibold tabular-nums text-fg">{analysis.entropyBits}</p>
+            <p className="mt-1 leading-snug text-muted">{g.entropy}</p>
+          </div>
+          <div className="min-w-0 px-3 py-3 sm:px-6">
+            <p className="truncate text-[13px] font-semibold tabular-nums text-fg">{Array.from(displayed).length}</p>
+            <p className="mt-1 leading-snug text-muted">{g.characters} · {byteLength} {t.common.bytes}</p>
+          </div>
         </div>
 
         {error && (

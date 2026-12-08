@@ -8,7 +8,7 @@ import { cloneElement, forwardRef, isValidElement, useEffect, useId, useImperati
 // Shared form vocabulary: every tool composes these so spacing, focus, and typography stay consistent.
 
 const control =
-  'w-full rounded-sm border border-line-strong bg-bg px-3 py-2 font-mono text-sm text-fg caret-primary placeholder:text-subtle transition-[border-color,box-shadow] hover:border-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus-visible:outline-none disabled:opacity-60';
+  'w-full rounded-sm border border-line-strong bg-bg px-3 py-2 font-mono text-base text-fg caret-primary sm:text-sm placeholder:text-subtle transition-[border-color,box-shadow] hover:border-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus-visible:outline-none disabled:opacity-60';
 
 export const controlClass = control;
 
