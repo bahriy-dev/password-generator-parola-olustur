@@ -247,31 +247,17 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
   }, [regenerate, copy]);
 
   const byteLength = new TextEncoder().encode(displayed).length;
-  // The current settings written as a CLI call; decorative, so it is hidden from assistive technology.
-  const command = useMemo(() => {
-    const parts = ['parola', mode];
-    if (mode === 'random') {
-      const sets = [randomOptions.uppercase && 'A-Z', randomOptions.lowercase && 'a-z', randomOptions.numbers && '0-9', randomOptions.symbols && '!#$'].filter(Boolean).join(',');
-      parts.push(`--length=${randomOptions.length}`);
-      if (sets) parts.push(`--charset=${sets}`);
-      if (randomOptions.excludeSimilar) parts.push('--no-similar');
-    } else if (mode === 'passphrase') {
-      parts.push(`--words=${passphraseOptions.wordCount}`, `--sep='${passphraseOptions.separator}'`, `--lang=${passphraseOptions.language}`);
-    } else {
-      parts.push(`--digits=${pinOptions.length}`);
-    }
-    if (format !== 'plain') parts.push(`--format=${format}`);
-    return parts.join(' ');
-  }, [mode, randomOptions, passphraseOptions, pinOptions, format]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       {heading}
 
-      {/* 1. Terminal window: mode tabs, the command these settings correspond to, the value and its telemetry. */}
+      {/* 1. Terminal window: mode tabs, the value and its telemetry. */}
       <section aria-label={g.output} className="term-window overflow-hidden rounded-sm border border-line-strong bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted px-2 py-2 sm:px-3">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-muted px-2 py-2 sm:px-3">
+          <div className="min-w-0 flex-1 sm:flex-none">
           <Segmented
+            fill
             size="sm"
             label={g.modeLabel}
             value={mode}
@@ -281,7 +267,7 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
                 value,
                 label: (
                   <>
-                    <Icon className="size-3.5 shrink-0" aria-hidden />
+                    <Icon className="hidden size-3.5 shrink-0 sm:block" aria-hidden />
                     <span>{g.modes[value]}</span>
                   </>
                 ),
@@ -289,7 +275,8 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
             })}
             onChange={setMode}
           />
-          <span className="hidden items-center gap-3 pr-1 text-[11px] text-muted sm:flex" aria-hidden>
+          </div>
+          <span className="hidden shrink-0 items-center gap-3 pr-1 text-[11px] text-muted md:flex" aria-hidden>
             <span className="flex items-center gap-1.5"><Kbd>R</Kbd> {g.keys.r}</span>
             <span className="flex items-center gap-1.5"><Kbd>C</Kbd> {g.keys.c}</span>
             <span className="flex items-center gap-1.5"><Kbd>H</Kbd> {g.keys.h}</span>
@@ -297,10 +284,7 @@ export function Generator({ initialMode = 'random', heading }: { initialMode?: G
         </div>
 
         <div className="bg-bg px-4 py-5 sm:px-6 sm:py-6">
-          <p aria-hidden className="truncate text-[12px] text-subtle">
-            <span className="text-primary">$</span> {command}
-          </p>
-          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <output
               aria-live="polite"
               aria-label={g.outputLabel}

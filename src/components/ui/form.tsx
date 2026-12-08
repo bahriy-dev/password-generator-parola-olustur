@@ -124,11 +124,11 @@ export function radioGroupKeyDown<T>(e: KeyboardEvent<HTMLElement>, values: read
 }
 
 /** Single-choice switcher used for modes (tabs) and small option sets. */
-export function Segmented<T extends string>({ value, options, onChange, label, size = 'md' }: { value: T; options: readonly { value: T; label: ReactNode }[]; onChange: (value: T) => void; label: string; size?: 'sm' | 'md' }) {
+export function Segmented<T extends string>({ value, options, onChange, label, size = 'md', fill = false }: { value: T; options: readonly { value: T; label: ReactNode }[]; onChange: (value: T) => void; label: string; size?: 'sm' | 'md'; fill?: boolean }) {
   const values = options.map((o) => o.value);
   const focusable = values.includes(value) ? value : values[0];
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} className="inline-flex max-w-full flex-wrap gap-1 rounded-sm border border-line bg-surface p-1">
+    <div role="radiogroup" aria-label={label} onKeyDown={(e) => radioGroupKeyDown(e, values, value, onChange)} style={fill ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } : undefined} className={`${fill ? 'grid w-full' : 'inline-flex max-w-full flex-wrap'} gap-1 rounded-sm border border-line bg-surface p-1`}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -139,7 +139,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
             aria-checked={active}
             tabIndex={option.value === focusable ? 0 : -1}
             onClick={() => onChange(option.value)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm font-medium transition-colors cursor-pointer ${size === 'sm' ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]'} ${active
+            className={`inline-flex items-center gap-1.5 rounded-sm font-medium transition-colors cursor-pointer ${fill ? 'min-w-0 justify-center text-center leading-tight' : 'whitespace-nowrap'} ${size === 'sm' ? 'px-2 py-1.5 text-[12px] sm:px-3' : 'px-4 py-2 text-[13px]'} ${active
                 ? 'bg-primary text-primary-fg dark:shadow-[0_0_16px_-6px_var(--glow)]'
                 : 'text-muted hover:bg-surface-muted hover:text-primary'
               }`}
