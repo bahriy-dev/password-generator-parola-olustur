@@ -45,11 +45,7 @@ export default async function Home({ params }: LangParams) {
       />
       <Generator
         heading={
-          <header className="space-y-5 pt-2 sm:pt-6">
-            <p className="inline-flex items-center gap-2 rounded-sm border border-line bg-surface px-3 py-1 text-[11px] text-muted">
-              <span className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--glow)] motion-safe:animate-pulse" aria-hidden />
-              <span>Web Crypto CSPRNG · {lang === 'en' ? 'client-side · zero server storage' : 'tarayıcı içi · sunucusuz'}</span>
-            </p>
+          <header className="space-y-4 pt-2 sm:pt-6">
             <div className="flex max-w-3xl items-baseline gap-3">
               <span aria-hidden className="term-glow shrink-0 text-[1.9rem] font-bold text-primary sm:text-[2.6rem]">&gt;</span>
               <h1 className="text-[1.9rem] font-bold leading-[1.12] tracking-[-0.05em] text-fg sm:text-[2.6rem]">
@@ -65,32 +61,6 @@ export default async function Home({ params }: LangParams) {
       />
 
       <div className="mx-auto max-w-4xl space-y-12">
-        {/* Factual technical guarantees, written as a passing self-check. */}
-        <section aria-label={lang === 'en' ? 'Technical highlights' : 'Teknik özellikler'} className="grid divide-y divide-line rounded-sm border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {[
-            {
-              title: 'Web Crypto CSPRNG',
-              desc: lang === 'en' ? 'Rejection sampling with zero modulo bias.' : 'Modulo sapmasız kriptografik rastgelelik.',
-            },
-            {
-              title: lang === 'en' ? 'Isolated Web Worker' : 'İzole Web Worker',
-              desc: lang === 'en' ? 'Argon2, scrypt & hashes never block the UI.' : 'Argon2, scrypt ve hash işlemleri arayüzü kilitlemez.',
-            },
-            {
-              title: lang === 'en' ? 'Open Source · MIT' : 'Açık Kaynak · MIT',
-              desc: lang === 'en' ? 'Self-hosted fonts, verifiable source code.' : 'Kendi barındırılan fontlar, doğrulanabilir kaynak kod.',
-            },
-          ].map((pillar) => (
-            <div key={pillar.title} className="px-4 py-3.5">
-              <p className="text-[13px] font-semibold text-fg">
-                <span aria-hidden className="mr-1.5 text-primary">[ok]</span>
-                {pillar.title}
-              </p>
-              <p className="mt-1 text-[12px] leading-relaxed text-muted">{pillar.desc}</p>
-            </div>
-          ))}
-        </section>
-
         <section aria-labelledby="tools-overview" className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex items-baseline gap-2">

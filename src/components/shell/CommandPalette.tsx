@@ -120,7 +120,7 @@ export function CommandPalette() {
                 e.preventDefault();
               }
             }}
-            className="h-12 w-full bg-transparent text-[15px] text-fg placeholder:text-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 w-full bg-transparent text-base text-fg placeholder:text-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           <kbd className="hidden shrink-0 border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-muted sm:inline">Esc</kbd>
         </div>
