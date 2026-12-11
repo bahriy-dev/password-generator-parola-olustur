@@ -34,6 +34,8 @@ export default async function Home({ params }: LangParams) {
   const categories = navCategories(lang);
   // The questions are shown on the page (ToolArticle); the same text is marked up as FAQPage for search engines.
   const faq = HOME_CONTENT[lang].faq ?? [];
+  const [heroName, heroTagline] = t.pages.home.heading.split(' — ');
+
   return (
     <div className="space-y-12">
       <JsonLd
@@ -45,15 +47,29 @@ export default async function Home({ params }: LangParams) {
       />
       <Generator
         heading={
-          <header className="space-y-4 pt-2 sm:pt-6">
-            <div className="flex max-w-3xl items-baseline gap-3">
-              <span aria-hidden className="term-glow shrink-0 text-[1.9rem] font-bold text-primary sm:text-[2.6rem]">&gt;</span>
-              <h1 className="text-[1.9rem] font-bold leading-[1.12] tracking-[-0.05em] text-fg sm:text-[2.6rem]">
-                {t.pages.home.heading}
-                <span aria-hidden className="term-cursor" />
+          <header className="pb-2 pt-4 sm:pb-4 sm:pt-12">
+            {/*
+              The heading string is "Name — Tagline". The two halves are set on separate lines with different
+              weights; the separator stays in the DOM (visually hidden) so the h1 text is unchanged.
+            */}
+            <div className="flex items-start gap-3 sm:gap-4">
+              <span aria-hidden className="term-glow mt-[0.06em] shrink-0 text-[2.25rem] font-bold leading-none text-primary sm:text-[3.5rem]">&gt;</span>
+              <h1 className="min-w-0">
+                <span className="block text-[2.25rem] font-bold leading-none tracking-[-0.06em] text-fg sm:text-[3.5rem]">
+                  {heroName}
+                </span>
+                {heroTagline && (
+                  <>
+                    <span className="sr-only"> — </span>
+                    <span className="mt-3 block text-[1.05rem] font-medium leading-snug tracking-[-0.03em] text-primary-soft-fg sm:mt-4 sm:text-[1.5rem]">
+                      {heroTagline}
+                      <span aria-hidden className="term-cursor" />
+                    </span>
+                  </>
+                )}
               </h1>
             </div>
-            <p className="max-w-2xl text-[14px] leading-relaxed text-muted sm:text-[15px]">
+            <p className="font-prose mt-6 max-w-xl border-l-2 border-primary/50 pl-4 text-[15px] leading-relaxed text-muted sm:mt-8 sm:text-[17px]">
               {t.pages.home.lead}
             </p>
           </header>
