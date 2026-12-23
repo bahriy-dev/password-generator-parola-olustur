@@ -29,9 +29,27 @@ const mapSegments = (path: string, table: Record<string, string>) =>
     .map((segment) => table[segment] ?? segment)
     .join('/');
 
+/**
+ * Turkish public slugs for the password tools people search for in Turkish ("güçlü şifre oluşturucu", "şifre
+ * güvenlik testi"). Internally, and in English, these tools keep their id: /araclar/<slug> is served from
+ * /araclar/<id>, and the old Turkish URL /araclar/<id> redirects to the slug (see proxy.ts).
+ */
+export const TR_TOOL_SLUGS: Record<string, string> = {
+  'strong-password-generator': 'guclu-sifre-olusturucu',
+  'passphrase-generator': 'akilda-kalici-sifre-olusturucu',
+  'pin-generator': 'pin-olusturucu',
+  'strength-checker': 'sifre-guvenlik-testi',
+  'entropy-calculator': 'sifre-entropi-hesaplama',
+};
+const TOOL_ID_BY_TR_SLUG: Record<string, string> = Object.fromEntries(Object.entries(TR_TOOL_SLUGS).map(([id, slug]) => [slug, id]));
+const TOOL_PATH = /^\/araclar\/([^/]+)$/;
+
 /** Public URL path for an internal (Turkish-segment, unprefixed) path, e.g. ('/araclar/x', 'en') → '/en/tools/x'. */
 export function localizePath(path: string, lang: Locale): string {
-  if (lang === 'tr') return path;
+  if (lang === 'tr') {
+    const slug = TR_TOOL_SLUGS[path.match(TOOL_PATH)?.[1] ?? ''];
+    return slug ? `/araclar/${slug}` : path;
+  }
   return path === '/' ? '/en' : `/en${mapSegments(path, EN_SEGMENTS)}`;
 }
 
@@ -41,5 +59,6 @@ export function parsePublicPath(pathname: string): { lang: Locale; path: string 
     const rest = pathname.slice(3) || '/';
     return { lang: 'en', path: mapSegments(rest, TR_SEGMENTS) };
   }
-  return { lang: 'tr', path: pathname };
+  const id = TOOL_ID_BY_TR_SLUG[pathname.match(TOOL_PATH)?.[1] ?? ''];
+  return { lang: 'tr', path: id ? `/araclar/${id}` : pathname };
 }
